@@ -1,0 +1,38 @@
+---
+import tracks from '../../../.jellypark/tracks.json';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+export function getStaticPaths() {
+    return [{ params: { id: undefined } }, ...tracks.map((track) => ({ params: { id: track.id } }))];
+}
+const track = tracks.find((t) => t.id === Astro.params.id);
+---
+
+<BaseLayout title={track?.title ?? 'Music'} showHeader={false}>
+    <h1 class="mb-6 font-serif text-3xl">{track?.title ?? 'Jellypark Radio'}</h1>
+    {
+        track?.id === 'zhuzhenfangqing' && (
+            <div class="prose mb-6">
+                <p>这首歌是帮人做的混音。好久没做了。</p>
+                <p>
+                    演唱 · <a href="https://space.bilibili.com/23080211">Yue萱子</a>　混音 · Jellyfish
+                </p>
+            </div>
+        )
+    }
+    {
+        tracks.length > 0 ? (
+            <button class="cursor-pointer underline underline-offset-4" data-listen={track?.id ?? ''}>
+                打开播放器
+            </button>
+        ) : (
+            '还没有音乐。'
+        )
+    }
+    {
+        track && (
+            <a class="ml-6 underline underline-offset-4" download href={track.src}>
+                下载音频
+            </a>
+        )
+    }
+</BaseLayout>

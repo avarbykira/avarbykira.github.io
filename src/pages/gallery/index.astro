@@ -1,0 +1,9 @@
+---
+import PhotoWall from '../../components/PhotoWall.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Gallery" description="水母公园的照片与画作，点开照片回到它的故事。" showHeader={false} mainClass="max-w-5xl">
+    <h1 class="mx-auto mb-10 max-w-3xl font-serif text-3xl italic sm:text-4xl">Gallery</h1>
+    <PhotoWall />
+</BaseLayout>

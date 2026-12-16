@@ -11,16 +11,8 @@ const siteConfig: SiteConfig = {
             href: '/'
         },
         {
-            text: 'Projects',
-            href: '/projects'
-        },
-        {
             text: 'Blog',
             href: '/blog'
-        },
-        {
-            text: 'Music',
-            href: '/music'
         },
         {
             text: 'Gallery',
@@ -33,16 +25,12 @@ const siteConfig: SiteConfig = {
     ],
     footerNavLinks: [
         {
-            text: 'About',
-            href: '/about'
-        },
-        {
-            text: 'Contact',
-            href: '/contact'
-        },
-        {
             text: 'RSS',
             href: '/rss.xml'
+        },
+        {
+            text: 'Now',
+            href: '/now'
         }
     ],
     socialLinks: [],
@@ -53,14 +41,11 @@ const siteConfig: SiteConfig = {
     },
     subscribe: {
         enabled: true,
-        title: '通过RSS订阅 第一时间接收内容更新',
+        title: '用 RSS 收到水母公园的新文章',
         href: '/rss.xml',
-        buttonText: 'Subscribe'
+        buttonText: '订阅 RSS'
     },
-    postsPerPage: 8,
-    projectsPerPage: 8,
-    musicPerPage: 8,
-    galleryImagesPerPage: 24
+    postsPerPage: 8
 };
 
 export default siteConfig;

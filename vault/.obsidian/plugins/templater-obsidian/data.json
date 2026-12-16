@@ -1,0 +1,14 @@
+{
+  "data_version": 2,
+  "templates_folder": "_templates",
+  "trigger_on_file_creation": true,
+  "trigger_on_file_creation_mode": "folder",
+  "only_trigger_for_matching_files": true,
+  "folder_templates": [
+    {
+      "folder": "blog",
+      "template": "_templates/博客文章.md"
+    }
+  ],
+  "enable_system_commands": false
+}

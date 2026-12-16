@@ -4,11 +4,11 @@ import Button from '../components/Button.astro';
 import FormattedDate from '../components/FormattedDate.astro';
 import Hero from '../components/Hero.astro';
 import PostPreview from '../components/PostPreview.astro';
-import ProjectPreview from '../components/ProjectPreview.astro';
+import PhotoWall from '../components/PhotoWall.astro';
+import RandomPost from '../components/RandomPost.astro';
 import siteConfig from '../data/site-config';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { filterPublishedPosts, filterPublishedProjects, sortItemsByDateDesc } from '../utils/data-utils';
-import Subscribe from '../components/Subscribe.astro';
+import { filterPublishedPosts, sortItemsByDateDesc } from '../utils/data-utils';
 
 const posts = filterPublishedPosts(await getCollection('blog')).sort(sortItemsByDateDesc);
 const latestPost = posts[0];
@@ -16,6 +16,7 @@ const featuredPosts = posts.filter(({ data }) => data.isFeatured);
 const latestPostContentPreview = latestPost?.body
     ? latestPost.body
           .replace(/^---[\s\S]*?---/, '')
+          .replace(/<figure[\s\S]*?<\/figure>/g, '')
           .replace(/!\[.*?\]\(.*?\)/g, '')
           .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
           .replace(/[`*_>#-]/g, '')
@@ -23,19 +24,16 @@ const latestPostContentPreview = latestPost?.body
           .replace(/\s+/g, ' ')
           .trim()
     : '';
-
-const projects = filterPublishedProjects(await getCollection('projects')).sort(sortItemsByDateDesc);
-const featuredProjects = projects.filter(({ data }) => data.isFeatured);
 ---
 
 <BaseLayout description={siteConfig.description}>
     <Hero {...siteConfig.hero} />
     {
         latestPost && (
-            <section class="mb-16 border-y border-main/10 py-8 sm:mb-24 sm:py-10">
+            <section class="border-main/10 mb-12 border-y py-8 sm:mb-14 sm:py-10">
                 <div class="mb-4 flex items-center justify-between gap-4 sm:mb-5">
-                    <p class="text-[0.7rem] font-medium uppercase tracking-[0.28em] text-main/60">Latest Post</p>
-                    <div class="text-sm text-main/70">
+                    <p class="text-main/60 text-[0.7rem] font-medium tracking-[0.28em] uppercase">最近写的</p>
+                    <div class="text-main/70 text-sm">
                         <FormattedDate date={latestPost.data.publishDate} />
                     </div>
                 </div>
@@ -44,49 +42,35 @@ const featuredProjects = projects.filter(({ data }) => data.isFeatured);
                     <h2 class="max-w-3xl font-serif text-2xl leading-tight font-medium group-hover:underline group-hover:decoration-dashed group-hover:decoration-1 group-hover:underline-offset-4 sm:text-3xl">
                         {latestPost.data.title}
                     </h2>
-                    {
-                        latestPostContentPreview && (
-                            <p
-                                class="mt-3 max-w-3xl text-base leading-7 text-main/80"
-                                style="-webkit-box-orient: vertical; -webkit-line-clamp: 3; display: -webkit-box; overflow: hidden;"
-                            >
-                                {latestPostContentPreview}
-                            </p>
-                        )
-                    }
+                    {latestPostContentPreview && (
+                        <p
+                            class="text-main/80 mt-3 max-w-3xl text-base leading-7"
+                            style="-webkit-box-orient: vertical; -webkit-line-clamp: 3; display: -webkit-box; overflow: hidden;"
+                        >
+                            {latestPost.data.excerpt || latestPostContentPreview}
+                        </p>
+                    )}
                 </a>
 
-                <div class="mt-8 sm:mt-10">
-                    <Button href={`/blog/${latestPost.id}/`}>Read Post</Button>
+                <div class="mt-7 flex items-center gap-7">
+                    <RandomPost />
+                    <Button href={`/blog/${latestPost.id}/`}>阅读全文</Button>
                 </div>
             </section>
         )
     }
-    {
-        featuredProjects?.length > 0 && (
-            <div class="mb-16 sm:mb-24">
-                <h2 class="mb-12 font-serif text-xl italic sm:mb-16 sm:text-2xl">Ongoing Projects</h2>
-                {featuredProjects.map((project) => (
-                    <ProjectPreview project={project} class="mb-10 sm:mb-12" headingLevel="h3" />
-                ))}
-                <div class="mt-12 sm:mt-16">
-                    <Button href="/projects">View All Projects</Button>
-                </div>
-            </div>
-        )
-    }
+    <PhotoWall preview />
     {
         featuredPosts?.length > 0 && (
             <div class="mb-16 sm:mb-24">
-                <h2 class="mb-12 font-serif text-xl italic sm:mb-16 sm:text-2xl">Selected Writings</h2>
+                <h2 class="mb-12 font-serif text-xl italic sm:mb-16 sm:text-2xl">选读</h2>
                 {featuredPosts.map((post) => (
                     <PostPreview post={post} class="mb-10 sm:mb-12" headingLevel="h3" />
                 ))}
                 <div class="mt-12 sm:mt-16">
-                    <Button href="/blog">View All Posts</Button>
+                    <Button href="/blog">全部文章</Button>
                 </div>
             </div>
         )
     }
-    <!-- <Subscribe class="my-16 sm:my-24" /> -->
 </BaseLayout>

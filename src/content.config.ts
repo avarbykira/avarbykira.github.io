@@ -15,7 +15,6 @@ const seoSchema = (image: ImageFunction) =>
         image: imageSchema(image).optional(),
         pageType: z.enum(['website', 'article']).default('website')
     });
-
 const contentDateSchema = z.union([z.string(), z.date()]).transform((value, ctx) => {
     try {
         return parseContentDate(value);
@@ -29,19 +28,31 @@ const contentDateSchema = z.union([z.string(), z.date()]).transform((value, ctx)
     }
 });
 
-const optionalStringSchema = z.preprocess((value) => {
-    if (value === null || value === undefined || value === '') {
-        return undefined;
-    }
+const shared = {
+    title: z.string().min(1),
+    backlinks: z.array(z.object({ url: z.string(), title: z.string() })).default([]),
+    photos: z
+        .array(
+            z.object({
+                src: z.string(),
+                thumb: z.string(),
+                width: z.number(),
+                height: z.number(),
+                alt: z.string(),
+                caption: z.string(),
+                anchor: z.string()
+            })
+        )
+        .default([])
+};
 
-    return value;
-}, z.string().optional());
+const notes = (section: string) => glob({ pattern: '*.md', base: '.jellypark/' + section, generateId: ({ entry }) => entry.slice(0, -3) });
 
 const blog = defineCollection({
-    loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/blog' }),
+    loader: notes('blog'),
     schema: ({ image }) =>
         z.object({
-            title: z.string(),
+            ...shared,
             excerpt: z.string().optional(),
             publishDate: contentDateSchema,
             updatedDate: contentDateSchema.optional(),
@@ -54,86 +65,12 @@ const blog = defineCollection({
 });
 
 const pages = defineCollection({
-    loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/pages' }),
+    loader: notes('pages'),
     schema: ({ image }) =>
         z.object({
-            title: z.string(),
+            ...shared,
             seo: seoSchema(image).optional()
         })
 });
 
-const projects = defineCollection({
-    loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/projects' }),
-    schema: ({ image }) =>
-        z.object({
-            title: z.string(),
-            description: z.string().optional(),
-            publishDate: contentDateSchema,
-            isDraft: z.boolean().default(false),
-            isFeatured: z.boolean().default(false),
-            seo: seoSchema(image).optional()
-        })
-});
-
-const music = defineCollection({
-    loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/music' }),
-    schema: ({ image }) =>
-        z.object({
-            title: z.string(),
-            publishDate: contentDateSchema,
-            updatedDate: contentDateSchema.optional(),
-            project: optionalStringSchema,
-            creator: optionalStringSchema,
-            isDraft: z.boolean().default(false),
-            cover: imageSchema(image).optional(),
-            audio: z.object({
-                src: z.string(),
-                type: z.string().optional(),
-                title: z.string().optional()
-            }),
-            credits: z
-                .array(
-                    z.object({
-                        label: z.string(),
-                        text: z.string().optional(),
-                        href: z.string().optional(),
-                        links: z
-                            .array(
-                                z.object({
-                                    text: z.string(),
-                                    href: z.string()
-                                })
-                            )
-                            .optional()
-                    })
-                )
-                .default([]),
-            tags: z.array(z.string()).default([]),
-            seo: seoSchema(image).optional()
-        })
-});
-
-const gallery = defineCollection({
-    loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/gallery' }),
-    schema: ({ image }) =>
-        z.object({
-            title: z.string(),
-            excerpt: z.string().optional(),
-            publishDate: contentDateSchema,
-            updatedDate: contentDateSchema.optional(),
-            isDraft: z.boolean().default(false),
-            photos: z
-                .array(
-                    z.object({
-                        src: image(),
-                        alt: z.string().optional(),
-                        caption: z.string().optional()
-                    })
-                )
-                .default([]),
-            tags: z.array(z.string()).default([]),
-            seo: seoSchema(image).optional()
-        })
-});
-
-export const collections = { blog, pages, projects, music, gallery };
+export const collections = { blog, pages };

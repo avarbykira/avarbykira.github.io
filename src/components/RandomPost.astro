@@ -1,0 +1,25 @@
+---
+import { getCollection } from 'astro:content';
+const urls = (await getCollection('blog', ({ data }) => !data.isDraft)).map((post) => '/blog/' + post.id + '/');
+---
+
+{
+    urls.length > 0 && (
+        <button class="random-post cursor-pointer py-2 text-sm hover:underline" data-urls={JSON.stringify(urls)}>
+            随机一篇 ↗
+        </button>
+    )
+}
+<script>
+    import { navigate } from 'astro:transitions/client';
+    document.addEventListener('click', (e) => {
+        const btn = (e.target as Element).closest<HTMLButtonElement>('.random-post');
+        if (!btn) return;
+        const urls: string[] = JSON.parse(btn.dataset.urls!);
+        const remaining = urls.filter((url) => url !== sessionStorage.getItem('last-post'));
+        const pool = remaining.length ? remaining : urls;
+        const url = pool[Math.floor(Math.random() * pool.length)];
+        sessionStorage.setItem('last-post', url);
+        navigate(url);
+    });
+</script>

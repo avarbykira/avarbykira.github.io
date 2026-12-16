@@ -23,3 +23,18 @@ pnpm-debug.log*
 
 # macOS-specific files
 .DS_Store
+
+# Obsidian 本地状态与构建中间文件
+vault/.obsidian/*
+vault/.trash/
+*.swp
+.jellypark/
+
+.jellypark-mock/
+!vault/.obsidian/app.json
+!vault/.obsidian/templates.json
+!vault/.obsidian/plugins/
+vault/.obsidian/plugins/*
+!vault/.obsidian/plugins/templater-obsidian/
+vault/.obsidian/plugins/templater-obsidian/*
+!vault/.obsidian/plugins/templater-obsidian/data.json

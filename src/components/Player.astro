@@ -1,0 +1,392 @@
+---
+import tracks from '../../.jellypark/tracks.json';
+const lists = [...new Set(tracks.map((t) => t.list))];
+const positions = new Map<string, number>();
+const numbers = tracks.map((t) => {
+    const n = (positions.get(t.list) ?? 0) + 1;
+    positions.set(t.list, n);
+    return String(n).padStart(2, '0');
+});
+const time = (n: number) => Math.floor(n / 60) + ':' + String(Math.floor(n % 60)).padStart(2, '0');
+---
+
+{
+    tracks.length > 0 && (
+        <aside id="radio" transition:persist="jellypark-radio" aria-label="音乐播放器" data-tracks={JSON.stringify(tracks)}>
+            <audio preload="none" src={tracks[0].src} />
+            <button class="mini" aria-expanded="false" aria-controls="deck" aria-label="打开音乐播放器">
+                <>
+                    <span class="disc" />
+                    <span class="mini-title">Music</span>
+                </>
+            </button>
+            <section id="deck" hidden>
+                <header>
+                    <>
+                        <h2 class="font-serif text-xl italic">Jellypark Radio</h2>
+                        <button class="fold" aria-label="收起播放器">
+                            —
+                        </button>
+                    </>
+                </header>
+                <div class="record">
+                    <>
+                        <div class="disc" />
+                        <img hidden width="68" height="68" alt="" />
+                    </>
+                    <div>
+                        <>
+                            <strong />
+                            <p />
+                        </>
+                    </div>
+                </div>
+                <div class="seek">
+                    <>
+                        <span>0:00</span>
+                        <input type="range" min="0" max="1" step=".1" value="0" aria-label="播放进度" />
+                        <span />
+                    </>
+                </div>
+                <div class="transport">
+                    <button aria-label="上一首">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M4 4h2v16H4zm16 0L7 12l13 8z" />
+                        </svg>
+                    </button>
+                    <button class="play" aria-label="播放">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M5 3v18l16-9z" />
+                        </svg>
+                    </button>
+                    <button aria-label="下一首">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M18 4h2v16h-2zM4 4l13 8-13 8z" />
+                        </svg>
+                    </button>
+                </div>
+                <p class="error" role="status" />
+                <div class="lists">
+                    {lists.map((list) => (
+                        <button>{list}</button>
+                    ))}
+                </div>
+                <div class="songs">
+                    {tracks.map((t, i) => (
+                        <button data-list={t.list} hidden={t.list !== lists[0]}>
+                            <span class="index">{numbers[i]}</span>
+                            <span>{t.title}</span>
+                            <span>{time(t.duration)}</span>
+                        </button>
+                    ))}
+                </div>
+            </section>
+        </aside>
+    )
+}
+<style>
+    #radio {
+        position: fixed;
+        bottom: max(1.25rem, env(safe-area-inset-bottom));
+        right: 1.5rem;
+        z-index: 35;
+        font-size: 0.875rem;
+        color: var(--text-main);
+    }
+    button {
+        cursor: pointer;
+    }
+    .mini,
+    section {
+        background: var(--bg-main);
+        border: 1px solid var(--border-soft);
+    }
+    .mini:not([hidden]) {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        padding: 0.65rem 1rem 0.65rem 0.75rem;
+        border-radius: 2rem;
+        font-family: var(--font-serif);
+        font-size: 1rem;
+    }
+    .mini-title {
+        max-width: 10rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .disc {
+        width: 1.5rem;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: var(--text-main);
+        position: relative;
+        flex: none;
+    }
+    .disc:before,
+    .disc:after {
+        content: '';
+        position: absolute;
+        border-radius: 50%;
+    }
+    .disc:before {
+        inset: 15%;
+        border: 1px solid var(--bg-main);
+        border-left-color: transparent;
+        opacity: 0.5;
+    }
+    .disc:after {
+        inset: 39%;
+        background: var(--bg-main);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+        .playing .disc {
+            animation: spin 5s linear infinite;
+        }
+    }
+    @keyframes spin {
+        to {
+            transform: rotate(360deg);
+        }
+    }
+    section {
+        width: min(22rem, 94vw);
+        max-height: 85svh;
+        overflow: auto;
+        padding: 1rem 1.4rem 1.3rem;
+    }
+    header,
+    .seek,
+    .transport,
+    .record,
+    .lists,
+    .songs button:not([hidden]) {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+    }
+    header,
+    .songs button {
+        justify-content: space-between;
+    }
+    header {
+        padding-bottom: 0.4rem;
+        border-bottom: 1px solid var(--border-soft);
+    }
+    .fold {
+        font-size: 1.1rem;
+        width: 2.5rem;
+        height: 2.5rem;
+    }
+    .record {
+        margin: 1.4rem 0 1rem;
+        gap: 1.1rem;
+        overflow-wrap: anywhere;
+    }
+    .record .disc,
+    .record img {
+        width: 68px;
+    }
+    .record strong {
+        font: 500 1.2rem/1.45 var(--font-serif);
+    }
+    .record p,
+    .seek,
+    .index,
+    .songs span:last-child,
+    .error {
+        opacity: 0.68;
+        font-size: 0.76rem;
+    }
+    .seek,
+    .songs {
+        font-variant-numeric: tabular-nums;
+    }
+    .seek input {
+        cursor: pointer;
+        width: 100%;
+        min-width: 0;
+        accent-color: var(--text-main);
+        height: 3px;
+    }
+    .transport {
+        justify-content: center;
+        margin: 0.4rem 0 1rem;
+    }
+    .transport button {
+        padding: 0.8rem;
+    }
+    svg {
+        width: 1rem;
+        fill: currentColor;
+    }
+    .play svg {
+        width: 1.4rem;
+    }
+    .lists {
+        border-bottom: 1px solid var(--border-soft);
+        overflow: auto;
+    }
+    .lists button {
+        padding: 0.65rem 0;
+        opacity: 0.6;
+        white-space: nowrap;
+    }
+    .lists button[aria-pressed='true'] {
+        box-shadow: inset 0 -1px;
+        opacity: 1;
+    }
+    .songs {
+        max-height: 25svh;
+        overflow: auto;
+    }
+    .songs button {
+        padding: 0.8rem 0;
+        width: 100%;
+        text-align: left;
+        overflow-wrap: anywhere;
+    }
+    .songs button span:nth-child(2) {
+        flex: 1;
+    }
+    .songs button:hover,
+    .mini:hover {
+        background: var(--bg-muted);
+    }
+    .songs button[aria-current='true'] .index {
+        font-size: 0;
+    }
+    .songs button[aria-current='true'] .index:after {
+        content: '♪';
+        font-size: 0.9rem;
+    }
+    @media (max-width: 600px) {
+        #radio {
+            right: 0.85rem;
+            bottom: max(0.8rem, env(safe-area-inset-bottom));
+        }
+        #radio:has(section:not([hidden])) {
+            right: 0;
+            bottom: 0;
+            width: 100%;
+        }
+        section {
+            width: 100%;
+            padding-bottom: max(1.4rem, env(safe-area-inset-bottom));
+        }
+    }
+</style>
+<script>
+    import type library from '../../.jellypark/tracks.json';
+    function install(root: HTMLElement) {
+        const tracks: typeof library = JSON.parse(root.dataset.tracks!);
+        const audio = root.querySelector('audio')!;
+        const deck = root.querySelector('section')!;
+        const mini = root.querySelector<HTMLButtonElement>('.mini')!;
+        const fold = root.querySelector<HTMLButtonElement>('.fold')!;
+        const [prev, play, next] = root.querySelectorAll<HTMLButtonElement>('.transport button');
+        const songs = Array.from(root.querySelectorAll<HTMLButtonElement>('.songs button'));
+        const lists = root.querySelectorAll<HTMLButtonElement>('.lists button');
+        const seek = root.querySelector('input')!;
+        const [elapsed, total] = root.querySelectorAll('.seek span');
+        const cover = root.querySelector('img')!;
+        const error = root.querySelector('.error')!;
+        let index = 0;
+        let activeList = tracks[0].list;
+        function expand(open: boolean) {
+            deck.hidden = !open;
+            mini.hidden = open;
+            mini.setAttribute('aria-expanded', String(open));
+            (open ? fold : mini).focus({ preventScroll: true });
+        }
+        mini.onclick = () => expand(true);
+        fold.onclick = () => expand(false);
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !deck.hidden) expand(false);
+        });
+        document.addEventListener('pointerdown', (e) => {
+            if (!deck.hidden && !root.contains(e.target as Node)) expand(false);
+        });
+        function list(name: string) {
+            activeList = name;
+            lists.forEach((b) => b.setAttribute('aria-pressed', String(b.textContent === name)));
+            songs.forEach((b) => (b.hidden = b.dataset.list !== name));
+        }
+        lists.forEach((b) => (b.onclick = () => list(b.textContent!)));
+        function sync() {
+            const playing = !audio.paused;
+            root.classList.toggle('playing', playing);
+            play.setAttribute('aria-label', playing ? '暂停' : '播放');
+            play.querySelector('path')!.setAttribute('d', playing ? 'M5 3h5v18H5zm9 0h5v18h-5z' : 'M5 3v18l16-9z');
+            mini.querySelector('.mini-title')!.textContent = playing ? tracks[index].title : 'Music';
+        }
+        const format = (n: number) => Math.floor(n / 60) + ':' + String(Math.floor(n % 60)).padStart(2, '0');
+        function update() {
+            const duration = Number.isFinite(audio.duration) ? audio.duration : tracks[index].duration;
+            total.textContent = format(duration);
+            elapsed.textContent = format(audio.currentTime);
+            seek.max = String(duration || 1);
+            seek.value = String(audio.currentTime);
+        }
+        async function start() {
+            error.textContent = '';
+            try {
+                await audio.play();
+            } catch (e) {
+                if ((e as Error).name !== 'AbortError') error.textContent = '无法播放，请检查音频格式或网络。';
+            }
+        }
+        function select(i: number, autoplay: boolean) {
+            const t = tracks[i];
+            if (i !== index) {
+                index = i;
+                audio.src = t.src;
+            }
+            list(t.list);
+            songs.forEach((song, j) => song.setAttribute('aria-current', String(i === j)));
+            root.querySelector('strong')!.textContent = t.title;
+            root.querySelector('.record p')!.textContent = [t.artist, t.album].filter(Boolean).join(' · ');
+            cover.hidden = !t.cover;
+            root.querySelector<HTMLElement>('.record .disc')!.hidden = !!t.cover;
+            if (t.cover) cover.src = t.cover;
+            sync();
+            update();
+            if (autoplay) start();
+        }
+        function move(step: number) {
+            const indices = tracks.map((_, i) => i).filter((i) => tracks[i].list === tracks[index].list);
+            audio.currentTime = 0;
+            select(indices[(indices.indexOf(index) + step + indices.length) % indices.length], true);
+        }
+        songs.forEach((b, i) => (b.onclick = () => select(i, true)));
+        prev.onclick = () => move(-1);
+        next.onclick = () => move(1);
+        play.onclick = () => {
+            if (audio.paused && tracks[index].list !== activeList)
+                select(
+                    tracks.findIndex((t) => t.list === activeList),
+                    true
+                );
+            else if (audio.paused) start();
+            else audio.pause();
+        };
+        seek.oninput = () => {
+            audio.currentTime = Number(seek.value);
+        };
+        audio.onplay = audio.onpause = sync;
+        audio.ontimeupdate = audio.onloadedmetadata = update;
+        audio.onended = () => move(1);
+        select(0, false);
+        document.addEventListener('astro:page-load', () => {
+            const page = document.querySelector<HTMLElement>('[data-listen]');
+            if (!page) return;
+            const i = tracks.findIndex((t) => t.id === page.dataset.listen);
+            if (i >= 0) select(i, false);
+            expand(true);
+            page.onclick = () => expand(true);
+        });
+    }
+    const root = document.getElementById('radio');
+    if (root) install(root);
+</script>

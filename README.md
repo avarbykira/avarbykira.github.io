@@ -1,3 +1,56 @@
-# Jellypark Blog
+# 水母公园 Jellypark
 
-Jellyfish's Personal Blog ^^
+站点使用 Astro 静态构建，原有 GitHub Actions 会在推送到 main 后部署 dist 到 GitHub Pages。用 Obsidian 直接打开仓库里的 [vault](vault/) 文件夹即可编辑。工作区、插件和回收站不进 Git。
+
+## 写文章
+
+1. 在 `vault/blog/` 下新建 Markdown 文件，例如 `rainy-day.md`。文件名手动取，网址为 `/blog/rainy-day/`。移动文件夹不影响网址，改文件名会改变网址。文章文件名须唯一，纯数字留给分页。
+2. 此 Vault 的 Templater 为 `blog/` 下的新笔记自动填入 `publishDate`、空标题、空标签和 `isDraft: true`。填入 `title` 后写正文。日期取新建时的本机时间，网站按上海时间读取。也可手动插入[内置文章模板](vault/_templates/文章.md)。Templater 规则随仓库保存，换设备时需安装并启用插件。
+3. 粘贴图片，附件默认保存在 [attachments](vault/attachments/)。写完将 `isDraft` 改为 `false`。未提供该字段的旧文章默认发布。没有 YAML 头的笔记跳过。
+4. 检查本地预览，把文章和图片一起提交。**公开仓库里已提交的草稿、归档和原图仍可被访问**。私人材料请留在仓库外。图片生成的网页版本会去掉 EXIF，音频按原文件发布。
+
+固定页面放在 [pages](vault/pages/)，`now.md` 对应 `/now/`，统一维护近况、自我介绍和联系方式。原 Projects 内容备份在 [归档](vault/_archive/projects/)，不生成页面。
+
+### 双链和相册
+
+用 `[[slow-down]]`、`[[slow-down|慢下来]]`、`[[blog-questions#为什么写博客]]` 引用已发布文档，也可以匹配标题和 aliases。未发布目标只显示文字。文末自动显示反向链接。代码示例不转换。
+
+普通图片使用 `![[rain.jpg]]` 或 `![雨天](../attachments/rain.jpg)`。要加入相册，用一个 Callout 包一张本地图片，多个 Callout 之间留空行。正文与相册共享下方的纯文字图注。
+
+```md
+> [!gallery]
+> ![[rain.jpg]]
+>
+> 下班路上，雨刚停。
+```
+
+参考[两张水母画](vault/blog/jellyfish-by-zyn.md)。相册仅收录公开博文里的标记图片，RSS 随原文发送一次。
+
+### 下载附件
+
+把文件放进 `vault/attachments/`，在文章里用不带感叹号的双链。例如 [RSS 文章](vault/blog/why-i-use-rss.md) 中的写法如下。
+
+```md
+[[Subscriptions-OnMyMac.opml|下载我的 OPML 订阅文件]]
+```
+
+Obsidian 按本地附件打开，网站生成带 download 属性的链接，RSS 使用完整网址。只复制公开笔记引用的文件。子目录下同名文件需写完整路径，如 `[[attachments/suzhou/map.pdf|下载地图]]`。也可以用 `[下载地图](../attachments/suzhou/map.pdf)`。图像嵌入用 `![[照片.jpg]]`，下载原图用 `[[照片.jpg|下载原图]]`，后者保留文件中的元数据。
+
+用 `![[录音.mp3]]` 或 `![[街景.mp4]]` 在文章内嵌入原生播放器。普通附件双链提供下载。引用 `music/` 中的曲目时，`[[music/Mixing/zhuzhenfangqing.mp3]]` 打开单曲页，加 `!` 可在正文内播放。
+
+## 音乐
+
+把可公开的音频放到 `vault/music/播放列表名/` 下。支持 MP3、M4A、OGG、WAV、FLAC、Opus，实际播放能力取决于浏览器。自动读取内嵌信息，缺标题用文件名，缺封面可用同目录的 cover.jpg、cover.png 或 cover.webp。无封面时显示唱片。文件名和列表路径决定单曲地址，建议保持稳定。使用下划线开头的目录可以跳过扫描。
+
+## 本地检查
+
+使用 Node.js 24 和 pnpm 11.1.2。
+
+```sh
+pnpm install --frozen-lockfile
+pnpm dev
+pnpm build
+pnpm preview
+```
+
+构建先把公开内容转换到本地缓存 `.jellypark/`，再生成 `dist/` 并检查站内链接。直接编辑 vault 原件，不要编辑上述生成目录。照片墙预览和相册共用 `src/components/PhotoWall.astro`，播放器在 `src/components/Player.astro`。

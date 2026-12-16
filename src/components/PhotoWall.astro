@@ -1,0 +1,342 @@
+---
+import { getCollection } from 'astro:content';
+import { sortItemsByDateDesc } from '../utils/data-utils';
+
+const { preview = false } = Astro.props;
+const posts = (await getCollection('blog', ({ data }) => !data.isDraft)).sort(sortItemsByDateDesc);
+const photos = posts.flatMap((post) =>
+    post.data.photos.map((photo) => ({
+        ...photo,
+        title: post.data.title,
+        href: '/blog/' + post.id + '/#' + photo.anchor
+    }))
+);
+---
+
+{
+    photos.length ? (
+        <section class="wall" data-preview={String(preview)} data-photos={JSON.stringify(photos)} aria-label="照片墙">
+            {preview && (
+                <header>
+                    <h2 class="font-serif text-2xl italic">Gallery</h2>
+                    <div class="flex items-center gap-5 text-sm">
+                        {photos.length > 1 && (
+                            <button class="pause" type="button">
+                                暂停轮换
+                            </button>
+                        )}
+                        <a href="/gallery/">所有照片 ↗</a>
+                    </div>
+                </header>
+            )}
+            <div class="tiles">
+                {photos.slice(0, preview ? 7 : undefined).map((photo, i) => (
+                    <a href={photo.href}>
+                        <img src={photo.thumb} alt={photo.alt || photo.title} width={photo.width} height={photo.height} loading={i < 4 ? 'eager' : 'lazy'} />
+                    </a>
+                ))}
+            </div>
+            <dialog aria-label="查看照片">
+                <div class="viewer">
+                    <button class="close" aria-label="关闭">
+                        ×
+                    </button>
+                    <img alt="" />
+                    <footer>
+                        <div>
+                            <>
+                                <p />
+                                <a class="text-sm underline underline-offset-4" />
+                            </>
+                        </div>
+                        {photos.length > 1 && (
+                            <div class="controls">
+                                <button aria-label="上一张">←</button>
+                                <span class="text-xs tabular-nums" />
+                                <button aria-label="下一张">→</button>
+                            </div>
+                        )}
+                    </footer>
+                </div>
+            </dialog>
+        </section>
+    ) : (
+        !preview && <p>还没有照片。</p>
+    )
+}
+<style>
+    .wall {
+        margin: 0 auto 4.5rem;
+        max-width: 100%;
+    }
+    header,
+    footer,
+    .controls {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.6rem;
+    }
+    header {
+        margin-bottom: 1.6rem;
+    }
+    button,
+    header a {
+        cursor: pointer;
+    }
+    button:hover,
+    header a:hover {
+        text-decoration: underline;
+        text-underline-offset: 4px;
+    }
+    .tiles {
+        display: flex;
+        gap: 4px;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+    .tiles a {
+        display: block;
+        position: relative;
+        width: 45%;
+        cursor: zoom-in;
+        overflow: hidden;
+    }
+    .tiles img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+    .tiles :global(.old-photo) {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+    }
+    .tiles.ready {
+        display: block;
+        position: relative;
+    }
+    .ready a {
+        position: absolute;
+    }
+    dialog {
+        margin: auto;
+        background: var(--bg-main);
+        color: var(--text-main);
+        max-width: 96vw;
+        max-height: 96svh;
+    }
+    dialog::backdrop {
+        background: #111b;
+    }
+    .viewer {
+        position: relative;
+        padding: 1rem;
+        min-width: min(23rem, 90vw);
+    }
+    .viewer img {
+        max-width: 88vw;
+        max-height: 72svh;
+        width: auto;
+        margin: auto;
+        touch-action: pan-y;
+    }
+    .viewer button {
+        font-size: 1.4rem;
+        width: 2.6rem;
+        height: 2.6rem;
+    }
+    .close {
+        position: absolute;
+        right: 1rem;
+        top: 1rem;
+        background: var(--bg-main);
+    }
+    footer {
+        margin-top: 1rem;
+        flex-wrap: wrap;
+    }
+    footer a {
+        opacity: 0.72;
+    }
+</style>
+<script>
+    type Photo = { src: string; thumb: string; width: number; height: number; alt: string; caption: string; title: string; href: string };
+    const ratio = (photo: Photo) => photo.width / photo.height;
+    function setupWall(wall: HTMLElement) {
+        const preview = wall.dataset.preview === 'true';
+        const photos: Photo[] = JSON.parse(wall.dataset.photos!);
+        const area = wall.querySelector<HTMLElement>('.tiles')!;
+        const tiles = Array.from(area.querySelectorAll('a'));
+        const order = photos.map((_, i) => i);
+        if (preview)
+            for (let i = order.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [order[i], order[j]] = [order[j], order[i]];
+            }
+        const slots = order.slice(0, tiles.length).map((i) => ratio(photos[i]));
+        // 预览沿中缝向两边生长，行内宽度由原图比例决定。外围高低错落，照片不用裁切。
+        function collage(width: number) {
+            const n = tiles.length;
+            const gap = width < 500 ? 3 : 4;
+            const maxWidth = Math.min(width, n <= 2 ? 430 : 620);
+            const rows = n < 4 ? [n] : [Math.ceil(n / 2), Math.floor(n / 2)];
+            const heights = [1.03, 0.82, 1.18, 0.94, 1.08, 0.95, 0.83];
+            let offset = 0;
+            const groups = rows.map((count, r) => {
+                const items = slots.slice(offset, offset + count).map((ratio, i) => {
+                    const size = heights[offset + i];
+                    const w = size * Math.min(1.6, Math.sqrt(ratio));
+                    const h = Math.min(1.52, w / ratio);
+                    return { w, h, tile: tiles[offset + i] };
+                });
+                offset += count;
+                const span = items.reduce((sum, item) => sum + item.w, 0);
+                const max = Math.max(...items.map((item) => item.h));
+                const scale = Math.min((maxWidth * (r === 1 ? 0.88 : 1) - gap * (count - 1)) / span, (n <= 2 ? 218 : 184) / max, n <= 2 ? 220 : 174);
+                return { items, scale, span: span * scale + gap * (count - 1), height: max * scale };
+            });
+            const seam = groups[0].height;
+            groups.forEach(({ items, span, scale }, r) => {
+                let x = (width - span) / 2 + (r ? 1 : -1) * Math.min(18, (width - span) * 0.22);
+                for (const { w, h, tile } of items) {
+                    const y = r ? seam + gap : seam - h * scale;
+                    Object.assign(tile.style, { left: x + 'px', top: y + 'px', width: w * scale + 'px', height: h * scale + 'px' });
+                    x += w * scale + gap;
+                }
+            });
+            area.style.height = seam + (groups[1] ? gap + groups[1].height : 0) + 'px';
+            area.classList.add('ready');
+        }
+        // 每列从不同高度开始，每次将新图拼到最短列。外缘留出自然的高低差。
+        function arrange() {
+            const width = area.clientWidth;
+            if (preview) return collage(width);
+            const count = Math.min(tiles.length, width < 560 ? 2 : tiles.length < 6 ? 3 : 4);
+            const weights = [1.06, 0.92, 1.18, 0.96].slice(0, count);
+            const gap = 4,
+                total = weights.reduce((a, b) => a + b, 0);
+            const unit = Math.min(346, (width - gap * (count - 1)) / total);
+            const columns = weights.map((weight, i) => ({
+                x: (width - total * unit - gap * (count - 1)) / 2 + weights.slice(0, i).reduce((s, w) => s + w * unit + gap, 0),
+                y: [0.15, 0, 0.26, 0.09][i] * unit,
+                w: weight * unit
+            }));
+            tiles.forEach((tile, i) => {
+                const col = columns.reduce((a, b) => (a.y <= b.y ? a : b));
+                const h = Math.min(col.w / slots[i], unit * 2);
+                Object.assign(tile.style, { left: col.x + 'px', top: col.y + 'px', width: col.w + 'px', height: h + 'px' });
+                col.y += h + gap;
+            });
+            area.style.height = Math.max(...columns.map((c) => c.y)) + 'px';
+            area.classList.add('ready');
+        }
+        const observer = new ResizeObserver(arrange);
+        observer.observe(area);
+        arrange();
+        function show(i: number, fade = false) {
+            const tile = tiles[i],
+                photo = photos[order[i]],
+                img = tile.querySelector('img')!;
+            if (fade) {
+                const old = img.cloneNode() as HTMLImageElement;
+                old.alt = '';
+                old.className = 'old-photo';
+                tile.append(old);
+                old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1000 }).onfinish = () => old.remove();
+            }
+            img.src = photo.thumb;
+            img.alt = photo.alt || photo.title;
+            tile.href = photo.href;
+        }
+        const dialog = wall.querySelector('dialog')!;
+        let current = 0;
+        function view(index: number) {
+            current = (index + photos.length) % photos.length;
+            const photo = photos[current],
+                img = dialog.querySelector('img')!,
+                link = dialog.querySelector('a')!;
+            img.src = photo.src;
+            img.alt = photo.alt || photo.title;
+            link.href = photo.href;
+            link.textContent = photo.title + ' ↗';
+            dialog.querySelector('p')!.textContent = photo.caption;
+            const counter = dialog.querySelector('span');
+            if (counter) counter.textContent = current + 1 + ' / ' + photos.length;
+            if (!dialog.open) dialog.showModal();
+        }
+        tiles.forEach((tile, i) => {
+            show(i);
+            tile.onclick = (e) => {
+                if (e.metaKey || e.ctrlKey) return;
+                e.preventDefault();
+                view(order[i]);
+            };
+        });
+        dialog.querySelectorAll('button').forEach((button, i) => (button.onclick = () => (i === 0 ? dialog.close() : view(current + (i === 1 ? -1 : 1)))));
+        dialog.onclick = (e) => {
+            if (e.target === dialog) dialog.close();
+        };
+        dialog.onkeydown = (e) => {
+            if (e.key === 'ArrowRight') view(current + 1);
+            if (e.key === 'ArrowLeft') view(current - 1);
+        };
+        let start = 0;
+        dialog.ontouchstart = (e) => {
+            start = e.touches[0].clientX;
+        };
+        dialog.ontouchend = (e) => {
+            const dx = e.changedTouches[0].clientX - start;
+            if (Math.abs(dx) > 55) view(current - Math.sign(dx));
+        };
+        const pause = wall.querySelector<HTMLButtonElement>('.pause');
+        let paused = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let timer: number | undefined;
+        if (pause) {
+            const label = () => (pause.textContent = paused ? '开始轮换' : '暂停轮换');
+            label();
+            pause.onclick = () => {
+                paused = !paused;
+                label();
+            };
+            timer = window.setInterval(async () => {
+                if (paused || document.hidden || dialog.open || area.matches(':hover,:focus-within')) return;
+                const first = Math.floor(Math.random() * tiles.length);
+                let i = first,
+                    j = -1;
+                for (let attempt = 0; attempt < tiles.length; attempt++) {
+                    i = (first + attempt) % tiles.length;
+                    // 有候选照片时只替换一个位置。小相册同时交换两个相近比例的槽位。
+                    const candidates = order.map((_, j) => j).filter((j) => j !== i && (tiles.length === order.length || j >= tiles.length));
+                    const diff = (j: number) => Math.abs(Math.log(ratio(photos[order[j]]) / slots[i]));
+                    const close = candidates.filter((j) => diff(j) < 0.24);
+                    j = close.length ? close[Math.floor(Math.random() * close.length)] : candidates.sort((a, b) => diff(a) - diff(b))[0];
+                    if (diff(j) < 0.28) break;
+                }
+                // 比例相差很大时以完整显示优先，槽位保持不变。
+                const next = new Image();
+                next.src = photos[order[j]].thumb;
+                try {
+                    await next.decode();
+                } catch {
+                    return;
+                }
+                if (!area.isConnected || paused || dialog.open || area.matches(':hover,:focus-within')) return;
+                [order[i], order[j]] = [order[j], order[i]];
+                show(i, true);
+                if (j < tiles.length) show(j, true);
+            }, 9000);
+        }
+        document.addEventListener(
+            'astro:before-swap',
+            () => {
+                observer.disconnect();
+                clearInterval(timer);
+                dialog.close();
+            },
+            { once: true }
+        );
+    }
+    document.addEventListener('astro:page-load', () => document.querySelectorAll<HTMLElement>('.wall').forEach(setupWall));
+</script>

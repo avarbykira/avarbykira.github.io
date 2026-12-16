@@ -8,6 +8,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
+    scrollbar-gutter: stable;
     --text-main: #171717;
     --bg-main: #f2f1ec;
     --bg-muted: #eae9e1;
@@ -21,38 +22,6 @@ html.dark {
     --border-main: #f2f1ec;
     --border-soft: color-mix(in srgb, var(--border-main) 18%, transparent);
 }
-
-/* Cyan */
-/*
-:root {
-    --text-main: #162a2b;
-    --bg-main: #d6e0e2;
-    --bg-muted: #ccd8db;
-    --border-main: #162a2b;
-}
-html.dark {
-    --text-main: #d6e0e2;
-    --bg-main: #162a2b;
-    --bg-muted: #1c3537;
-    --border-main: #d6e0e2;
-}
-*/
-
-/* Green */
-/*
-:root {
-    --text-main: #3a4238;
-    --bg-main: #f3efe6;
-    --bg-muted: #eee9dc;
-    --border-main: #3a4238;
-}
-html.dark {
-    --text-main: #f3efe6;
-    --bg-main: #5e6c5b;
-    --bg-muted: #596756;
-    --border-main: #f3efe6;
-}
-*/
 
 @theme inline {
     --font-sans:
@@ -134,3 +103,7 @@ html.dark {
         color: var(--text-color-main);
     }
 }
+
+.prose figure[id^="photo-"] { scroll-margin-top: 2rem; }
+.prose figure[id^="photo-"] img { max-height: 78svh; width: auto; margin: 0 auto; }
+.prose figure figcaption { text-align: center; font-size: .875rem; opacity:.75; }

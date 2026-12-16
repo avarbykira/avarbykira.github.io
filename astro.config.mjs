@@ -1,3 +1,4 @@
+import vault from './scripts/integration.mjs';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
@@ -10,5 +11,6 @@ export default defineConfig({
     vite: {
         plugins: [tailwindcss()]
     },
-    integrations: [mdx(), sitemap()]
+    publicDir: '.jellypark/public',
+    integrations: [vault(), mdx(), sitemap()]
 });
