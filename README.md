@@ -5,8 +5,8 @@
 ## 写文章
 
 1. 在 `vault/blog/` 下新建 Markdown 文件，例如 `rainy-day.md`。文件名手动取，网址为 `/blog/rainy-day/`。移动文件夹不影响网址，改文件名会改变网址。文章文件名须唯一，纯数字留给分页。
-2. 此 Vault 的 Templater 为 `blog/` 下的新笔记自动填入 `publishDate`、空标题、空标签和 `isDraft: true`。填入 `title` 后写正文。日期取新建时的本机时间，网站按上海时间读取。也可手动插入[内置文章模板](vault/_templates/文章.md)。Templater 规则随仓库保存，换设备时需安装并启用插件。
-3. 粘贴图片，附件默认保存在 [attachments](vault/attachments/)。写完将 `isDraft` 改为 `false`。未提供该字段的旧文章默认发布。没有 YAML 头的笔记跳过。
+2. 安装并启用 Templater，在每台设备的插件设置中开启 **Trigger Templater on new file creation**。目录规则随仓库保存，`blog/` 下的新建空笔记会自动填入 `publishDate`、空标题、空标签和 `isDraft: true`。日期取本机时间，网站按上海时间读取。也可用命令面板的 **Templates: Insert template** 插入[内置文章模板「文章」](vault/_templates/文章.md)。
+3. 填好 `title` 后写正文。列表预览取正文开头，`excerpt` 可选，用于 RSS 和页面描述。附件默认保存在 [attachments](vault/attachments/)。写完将 `isDraft` 改为 `false`。未提供该字段的旧文章默认发布。没有 YAML 头的笔记跳过。
 4. 检查本地预览，把文章和图片一起提交。**公开仓库里已提交的草稿、归档和原图仍可被访问**。私人材料请留在仓库外。图片生成的网页版本会去掉 EXIF，音频按原文件发布。
 
 固定页面放在 [pages](vault/pages/)，`now.md` 对应 `/now/`，统一维护近况、自我介绍和联系方式。原 Projects 内容备份在 [归档](vault/_archive/projects/)，不生成页面。

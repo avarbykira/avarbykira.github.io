@@ -8,7 +8,7 @@ const { links } = Astro.props;
 {
     links.length > 0 && (
         <aside class="border-main/20 mt-12 border-t pt-6 text-sm">
-            <h2 class="mb-3 opacity-65">提到这里的文章</h2>
+            <h2 class="mb-3 font-serif text-xl italic">Mentioned In</h2>
             {links.map((link) => (
                 <a class="block py-1 hover:underline" href={link.url}>
                     {link.title}

@@ -53,7 +53,7 @@ const blog = defineCollection({
     schema: ({ image }) =>
         z.object({
             ...shared,
-            excerpt: z.string().optional(),
+            excerpt: z.string().nullish(),
             publishDate: contentDateSchema,
             updatedDate: contentDateSchema.optional(),
             isAiFree: z.boolean().default(false),

@@ -5,6 +5,7 @@ import siteConfig from '../data/site-config.ts';
 import aiFreeMarkdown from '../data/rss/ai-free.md?raw';
 import footerMarkdown from '../data/rss/footer.md?raw';
 import tracks from '../../.jellypark/tracks.json';
+import { getPostPreview } from '../utils/post-preview';
 
 function render(markdown, site) {
     const renderer = new Renderer();
@@ -20,7 +21,7 @@ export async function GET({ site }) {
     const footer = '<aside>' + render(footerMarkdown, site) + '</aside>';
     const items = posts.map(({ id, body, data }) => ({
         title: data.title,
-        description: data.excerpt,
+        description: data.excerpt?.trim() || getPostPreview(body),
         content: render(body, site) + (data.isAiFree ? '<blockquote>' + render(aiFreeMarkdown, site) + '</blockquote>' : '') + footer,
         link: '/blog/' + id + '/',
         pubDate: data.publishDate

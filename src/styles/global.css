@@ -9,6 +9,7 @@
 
 :root {
     scrollbar-gutter: stable;
+    --site-right-inset: 1.5rem;
     --text-main: #171717;
     --bg-main: #f2f1ec;
     --bg-muted: #eae9e1;

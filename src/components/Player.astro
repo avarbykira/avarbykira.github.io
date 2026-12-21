@@ -88,7 +88,7 @@ const time = (n: number) => Math.floor(n / 60) + ':' + String(Math.floor(n % 60)
     #radio {
         position: fixed;
         bottom: max(1.25rem, env(safe-area-inset-bottom));
-        right: 1.5rem;
+        right: var(--site-right-inset);
         z-index: 35;
         font-size: 0.875rem;
         color: var(--text-main);
