@@ -1,13 +1,11 @@
 ---
 title: 我想减少线上活动的时间
-publishDate: '2026-01-01-00-00'
-excerpt: 哈哈
+published:
+legacyDate: 2026-01-01T00:00
 tags:
-- sample
-- sample
-isFeatured: false
-isAiFree: true
-isDraft: true
+  - habit
+excerpt: 哈哈
+aiFree: true
 ---
 
 线上活动相比从前，越来越让我感到提不起劲：

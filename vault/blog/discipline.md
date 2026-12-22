@@ -1,13 +1,11 @@
 ---
 title: 秩序
-publishDate: '2026-09-06-14-00'
-excerpt: 秩序是在不断变化的生活里，持续整理、取舍和重建。
+published: 2026-09-06T14:00
 tags:
-- thoughts
-- life
-isFeatured: false
-isAiFree: true
-isDraft: false
+  - habit
+  - thoughts
+excerpt: 秩序是在不断变化的生活里，持续整理、取舍和重建。
+aiFree: true
 ---
 
 我们处在一个不断破坏秩序的环境中：

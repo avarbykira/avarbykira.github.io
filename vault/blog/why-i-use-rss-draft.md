@@ -1,13 +1,12 @@
 ---
 title: 为什么我用 RSS 且为什么你也应该用
-publishDate: '2026-06-10-00-00'
-excerpt: RSS 文章草稿备份。
+published:
+legacyDate: 2026-06-10T00:00
 tags:
-- life
-- habit
-isFeatured: false
-isAiFree: true
-isDraft: true
+  - blog
+  - habit
+excerpt: RSS 文章草稿备份。
+aiFree: true
 ---
 
 RSS 是什么：一串链接，用你喜欢的方式，当互联网上的信源更新时，通知你、供你消费。

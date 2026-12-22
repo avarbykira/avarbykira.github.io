@@ -17,8 +17,21 @@ const monthMap: Record<string, number> = {
     dec: 12
 };
 
-function createShanghaiDate(year: number, month: number, day: number, hour = 0, minute = 0) {
-    return new Date(Date.UTC(year, month - 1, day, hour, minute) - SHANGHAI_OFFSET_MS);
+function createShanghaiDate(year: number, month: number, day: number, hour = 0, minute = 0, second = 0) {
+    const local = new Date(0);
+    local.setUTCFullYear(year, month - 1, day);
+    local.setUTCHours(hour, minute, second);
+    if (
+        local.getUTCFullYear() !== year ||
+        local.getUTCMonth() !== month - 1 ||
+        local.getUTCDate() !== day ||
+        local.getUTCHours() !== hour ||
+        local.getUTCMinutes() !== minute ||
+        local.getUTCSeconds() !== second
+    ) {
+        throw new Error('日期或时间超出范围。');
+    }
+    return new Date(local.getTime() - SHANGHAI_OFFSET_MS);
 }
 
 function parseEnglishMonthDate(value: string) {
@@ -43,10 +56,12 @@ export function parseContentDate(value: string | Date) {
 
     const normalizedValue = value.trim();
 
-    const fullDateTimeMatch = normalizedValue.match(/^(\d{4})-(\d{2})-(\d{2})-(\d{2})-(\d{2})$/);
+    const fullDateTimeMatch =
+        normalizedValue.match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2}))?$/) ??
+        normalizedValue.match(/^(\d{4})-(\d{2})-(\d{2})-(\d{2})-(\d{2})(?:-(\d{2}))?$/);
     if (fullDateTimeMatch) {
-        const [, year, month, day, hour, minute] = fullDateTimeMatch;
-        return createShanghaiDate(Number(year), Number(month), Number(day), Number(hour), Number(minute));
+        const [, year, month, day, hour, minute, second = '0'] = fullDateTimeMatch;
+        return createShanghaiDate(Number(year), Number(month), Number(day), Number(hour), Number(minute), Number(second));
     }
 
     const dateOnlyMatch = normalizedValue.match(/^(\d{4})-(\d{2})-(\d{2})$/);
@@ -66,7 +81,7 @@ export function parseContentDate(value: string | Date) {
     }
 
     throw new Error(
-        `Invalid date "${value}". Use "YYYY-MM-DD-HH-mm" for new posts, for example "2026-01-01-22-30".`
+        `日期格式无效 "${value}"。请使用 YYYY-MM-DD 或 YYYY-MM-DDTHH:mm:ss。`
     );
 }
 

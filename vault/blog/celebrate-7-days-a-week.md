@@ -1,12 +1,11 @@
 ---
 title: 每一天都是节日
-publishDate: '2026-05-27-16-00'
-excerpt: 从「疯狂星期四」诞生的灵感
+published:
+legacyDate: 2026-05-27T16:00
 tags:
-- life
-isFeatured: false
-isAiFree: true
-isDraft: true
+  - life
+excerpt: 从「疯狂星期四」诞生的灵感
+aiFree: true
 ---
 
 每周一麦当劳打折、周二塔斯汀会员日、周三华莱士打折、周四肯德基疯狂星期四…… 

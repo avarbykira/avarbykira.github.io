@@ -1,14 +1,9 @@
 ---
 title: 戴头盔
-publishDate: '2026-07-03-08-00'
-excerpt: 骑电动车的时候戴好头盔，别拿重要的事情去赌一点点方便。
+published: 2026-07-03T08:00
 tags:
-- life
-- thoughts
-- health
-isFeatured: false
-isAiFree: false
-isDraft: false
+  - health
+excerpt: 骑电动车的时候戴好头盔，别拿重要的事情去赌一点点方便。
 ---
 
 今天看到一篇文章，讲的是[不要拿自己已经拥有、而且很需要的东西，去赌一个根本不需要的奖品](https://wiwi.blog/blog/why-gamble)。这个说法还蛮有冲击力的。我一下子想到骑电动车戴头盔这件事。很多时候不戴头盔，换来的也就是一点点方便、凉快、懒得拿。可万一真的出事，代价就太大了，完全不划算。

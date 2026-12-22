@@ -1,13 +1,10 @@
 ---
 title: 全世界都在幸福
-publishDate: '2026-05-21-17-00'
-excerpt: 昨天是520，感觉全世界都在幸福。真好啊。
+published: 2026-05-21T17:00
 tags:
-- life
-- emotional
-isFeatured: false
-isAiFree: true
-isDraft: false
+  - relationship
+excerpt: 昨天是520，感觉全世界都在幸福。真好啊。
+aiFree: true
 ---
 
 昨天是5月20日，中文谐音“我爱你”，情侣一般会一起庆祝节日。

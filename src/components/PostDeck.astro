@@ -1,0 +1,350 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { getPostPreview } from '../utils/post-preview';
+import { formatDateForDisplay } from '../utils/date-utils';
+import Button from './Button.astro';
+
+type Props = { posts: CollectionEntry<'blog'>[] };
+const { posts } = Astro.props;
+const cards = posts.map(({ id, data, body }) => ({
+    href: `/blog/${id}/`,
+    title: data.title,
+    preview: getPostPreview(body) || data.excerpt || '',
+    date: formatDateForDisplay(data.published)
+}));
+const first = cards[0];
+---
+
+<post-deck id="random-post" class="block scroll-mt-20" data-cards={JSON.stringify(cards)}>
+    <header class="flex items-center justify-between">
+        <h2 class="font-serif text-2xl italic">Random Post</h2>
+        <div class="controls" hidden>
+            <button type="button" class="back cursor-pointer py-2 font-serif italic underline-offset-4 hover:underline disabled:invisible" disabled>
+                ← Previous
+            </button>
+            <Button type="button" class="draw gap-2">
+                <svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                    <rect x="2" y="2" width="16" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="1.4"></rect>
+                    <circle cx="6.5" cy="6.5" r="1.35"></circle><circle cx="13.5" cy="6.5" r="1.35"></circle>
+                    <circle cx="10" cy="10" r="1.35"></circle>
+                    <circle cx="6.5" cy="13.5" r="1.35"></circle><circle cx="13.5" cy="13.5" r="1.35"></circle>
+                </svg>
+                <span>Random</span>
+            </Button>
+        </div>
+    </header>
+    <div class="stack">
+        <div class="empty" hidden>
+            <p class="text-main/80 text-center text-sm sm:text-base" role="status">所有的纸都被你弄到地上去了！</p>
+            <Button type="button" class="pickup">Pick Them Up</Button>
+        </div>
+        {Array.from({ length: 4 }, () => <div aria-hidden="true" class="paper layer" />)}
+        <article class="paper" aria-live="polite" aria-atomic="true">
+            <div class="date text-main/70 text-sm">{first.date}</div>
+            <h3 class="font-serif text-xl leading-tight font-medium sm:text-2xl">
+                <a href={first.href} draggable="false">{first.title}</a>
+            </h3>
+            <p class="text-main/80 line-clamp-3 text-sm leading-relaxed sm:text-base">{first.preview}</p>
+        </article>
+    </div>
+</post-deck>
+
+<style>
+    header {
+        min-height: 2.75rem;
+    }
+    .controls:not([hidden]) {
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+    }
+    .draw {
+        padding-inline: 1rem;
+        min-width: 7rem;
+    }
+    .draw:active,
+    .pickup:active {
+        translate: 0 2px;
+    }
+    svg {
+        transform: rotate(-12deg);
+    }
+    .stack {
+        --inset: 2.5rem 5% 3rem;
+        --sheet: #faf9f4;
+        position: relative;
+        isolation: isolate;
+        overflow: clip;
+        padding: var(--inset);
+    }
+    :global(.dark) .stack {
+        --sheet: #292927;
+    }
+    .paper {
+        border-radius: 3px;
+        background: var(--sheet);
+        border: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+        box-shadow:
+            0 1px 2px #25190812,
+            0 5px 12px #2519080a;
+        transform-origin: 50% 80%;
+    }
+    .layer,
+    .leaving,
+    .empty {
+        position: absolute;
+        inset: var(--inset);
+    }
+    .empty:not([hidden]) {
+        display: grid;
+        place-items: center;
+        align-content: center;
+        gap: 1rem;
+    }
+    .layer:nth-of-type(2) {
+        transform: translate(-1.4%, 2%) rotate(-3.2deg);
+    }
+    .layer:nth-of-type(3) {
+        transform: translate(1.6%, 1.5%) rotate(2.7deg);
+    }
+    .layer:nth-of-type(4) {
+        transform: translate(-0.6%, 1.5%) rotate(-1.5deg);
+    }
+    .layer:nth-of-type(5) {
+        transform: translate(0.6%, 1%) rotate(1.2deg);
+    }
+    .layer {
+        background: color-mix(in srgb, var(--sheet) 65%, var(--bg-muted));
+    }
+    article {
+        position: relative;
+        padding: clamp(1.3rem, 4vw, 2rem) clamp(1.25rem, 5vw, 2.5rem);
+        touch-action: pan-y pinch-zoom;
+        user-select: none;
+        -webkit-user-select: none;
+    }
+    article::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        opacity: 0.055;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.84' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath filter='url(%23n)' d='M0 0h160v160H0z'/%3E%3C/svg%3E");
+    }
+    .stack.active article {
+        cursor: grab;
+    }
+    .stack.active article:active {
+        cursor: grabbing;
+    }
+    article.leaving {
+        position: absolute;
+        pointer-events: none;
+    }
+    a {
+        cursor: pointer;
+    }
+    a:hover {
+        text-decoration: underline dashed 1px;
+        text-underline-offset: 4px;
+    }
+    h3 {
+        margin: 1.15rem 0 0.65rem;
+        text-wrap: balance;
+    }
+    article p {
+        height: 4.875em;
+    }
+    @media (max-width: 639px) {
+        h3 {
+            min-height: 2.5em;
+            display: flex;
+            align-items: center;
+        }
+        .controls:not([hidden]) {
+            gap: 0.75rem;
+        }
+        .draw {
+            min-width: 6rem;
+            padding-inline: 0.7rem;
+        }
+    }
+    @media (max-width: 375px) {
+        h2 {
+            font-size: 1.18rem;
+        }
+        .controls:not([hidden]) {
+            font-size: 0.875rem;
+            gap: 0.5rem;
+        }
+        .draw {
+            min-width: 5.5rem;
+            padding-inline: 0.5rem;
+        }
+        .pickup {
+            padding-inline: 0.85rem;
+        }
+    }
+</style>
+
+<script>
+    class PostDeck extends HTMLElement {
+        private cleanup?: () => void;
+        disconnectedCallback() {
+            this.cleanup?.();
+        }
+        connectedCallback() {
+            const cards: { href: string; title: string; preview: string; date: string }[] = JSON.parse(this.dataset.cards!);
+            const stack = this.querySelector<HTMLElement>('.stack')!;
+            const card = stack.querySelector('article')!;
+            const layers = [...stack.querySelectorAll<HTMLElement>('.layer')];
+            const link = card.querySelector('a')!;
+            const controls = this.querySelector<HTMLElement>('.controls')!;
+            const draw = this.querySelector<HTMLButtonElement>('.draw')!;
+            const back = this.querySelector<HTMLButtonElement>('.back')!;
+            const empty = this.querySelector<HTMLElement>('.empty')!;
+            const pickup = this.querySelector<HTMLButtonElement>('.pickup')!;
+            const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+            const total = cards.length;
+            const order = [...cards.keys()];
+            let cursor = 0;
+            let reviewing = false;
+            let timer = 0;
+            let start: number | null = null;
+            let dragged = false;
+
+            function shuffle() {
+                const last = order.at(-1);
+                for (let i = total - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [order[i], order[j]] = [order[j], order[i]];
+                }
+                if (total > 1 && cursor === total && order[0] === last) [order[0], order[1]] = [order[1], order[0]];
+                cursor = 0;
+                reviewing = false;
+            }
+
+            // 最后一张留出阅读时间，正在操作标题时不自动收走。
+            function scheduleEnd() {
+                clearTimeout(timer);
+                if (cursor !== total - 1 || reviewing || total < 2) return;
+                timer = window.setTimeout(() => {
+                    if (start !== null || link.matches(':hover, :focus') || document.hidden) scheduleEnd();
+                    else turn(false);
+                }, 7000);
+            }
+
+            function render() {
+                scheduleEnd();
+                const done = cursor === total;
+                card.style.visibility = done ? 'hidden' : '';
+                empty.hidden = !done;
+                controls.hidden = done || total < 2;
+                back.disabled = reviewing || cursor === 0;
+                const remaining = total - cursor + Number(reviewing);
+                // 包含当前页在内，每消耗约五分之一就少一层。
+                const depth = Math.min(remaining, Math.ceil((remaining / total) * (layers.length + 1)));
+                layers.forEach((sheet, i) => (sheet.hidden = i < layers.length + 1 - depth));
+                if (done) return;
+                const post = cards[order[total - remaining]];
+                link.href = post.href;
+                link.textContent = post.title;
+                card.querySelector('.date')!.textContent = post.date;
+                card.querySelector('p')!.textContent = post.preview;
+                draw.querySelector('span')!.textContent = reviewing ? 'Next' : 'Random';
+            }
+
+            function turn(previous: boolean) {
+                if (cursor === total || (previous && (reviewing || cursor === 0))) return;
+                const direction = previous ? 1 : -1;
+                const focused = controls.contains(document.activeElement);
+                const old = card.cloneNode(true) as HTMLElement;
+                old.inert = true;
+                old.removeAttribute('aria-live');
+                old.classList.add('leaving');
+                card.style.transform = '';
+                // 回看只切换视图，下一次先回到刚抽出的文章。
+                if (previous) reviewing = true;
+                else if (reviewing) reviewing = false;
+                else cursor++;
+                render();
+                if (focused && cursor === total) pickup.focus({ preventScroll: true });
+                else if (focused && previous) draw.focus({ preventScroll: true });
+                if (reduced.matches) return;
+                stack.append(old);
+                old.animate(
+                    [
+                        { transform: old.style.transform || 'none', opacity: 1 },
+                        { transform: `translate(${direction * 105}%, 30%) rotate(${direction * 17}deg)`, opacity: 0 }
+                    ],
+                    { duration: 350, easing: 'cubic-bezier(.25,.65,.35,1)' }
+                ).onfinish = () => old.remove();
+                card.animate([{ transform: 'translateY(4px) rotate(1.2deg)' }, { transform: 'rotate(-.3deg)', offset: 0.7 }, { transform: 'none' }], 280);
+                draw.querySelector('svg')!.animate({ rotate: ['0deg', `${-direction * 180}deg`] }, { duration: 320, easing: 'ease-out' });
+            }
+
+            pickup.onclick = () => {
+                shuffle();
+                render();
+                draw.focus({ preventScroll: true });
+                if (reduced.matches) return;
+                const sheets = [...layers.filter((sheet) => !sheet.hidden), card];
+                sheets.forEach((sheet, i) => {
+                    const side = i % 2 ? -1 : 1;
+                    sheet.animate(
+                        [
+                            { transform: `translate(${side * 65}%,115%) rotate(${side * 24}deg)`, opacity: 0 },
+                            { transform: `translate(${-side * 2}%,-3%) rotate(${-side * 3}deg)`, opacity: 1, offset: 0.73 },
+                            { transform: getComputedStyle(sheet).transform, opacity: 1 }
+                        ],
+                        { duration: 480, delay: i * 85, fill: 'backwards', easing: 'ease-out' }
+                    );
+                });
+            };
+            draw.onclick = () => turn(false);
+            back.onclick = () => turn(true);
+            shuffle();
+            render();
+            if (total < 2) return;
+            stack.classList.add('active');
+            this.cleanup = () => clearTimeout(timer);
+
+            function settle() {
+                const transform = card.style.transform;
+                card.style.transform = '';
+                if (transform && !reduced.matches)
+                    card.animate([{ transform }, { transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.22,1.45,.45,1)' });
+            }
+            card.onpointerdown = (e) => {
+                if (!e.isPrimary || e.button !== 0) return;
+                (e.target as Element).setPointerCapture(e.pointerId);
+                start = e.clientX;
+                dragged = false;
+            };
+            card.onpointermove = (e) => {
+                if (start === null || !e.isPrimary) return;
+                const dx = e.clientX - start;
+                if (Math.abs(dx) < 7 && !dragged) return;
+                dragged = true;
+                if (!reduced.matches) card.style.transform = `translateX(${dx}px) rotate(${dx * 0.035}deg)`;
+            };
+            card.onpointerup = (e) => {
+                if (!e.isPrimary || start === null) return;
+                const dx = e.clientX - start;
+                start = null;
+                if (!dragged) return;
+                if (Math.abs(dx) < Math.min(60, card.offsetWidth * 0.13) || (dx > 0 && (reviewing || cursor === 0))) settle();
+                else turn(dx > 0);
+            };
+            card.onpointercancel = () => {
+                start = null;
+                settle();
+            };
+            card.onclick = (e) => {
+                if (dragged && e.detail) e.preventDefault();
+                else if (!(e.target as Element).closest('a')) turn(false);
+            };
+        }
+    }
+    customElements.define('post-deck', PostDeck);
+</script>

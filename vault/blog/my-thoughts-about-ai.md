@@ -1,11 +1,11 @@
 ---
 title: 我对 AI 的看法
-publishDate: 'Apr 18 2026'
-excerpt: 在这个AI能瞬间生成一切的时代，「亲手制作」反而变成了一种奢侈。
+published: 2026-04-18
 tags:
-- AI
-- thoughts
-isFeatured: true
+  - ai
+  - thoughts
+excerpt: 在这个AI能瞬间生成一切的时代，「亲手制作」反而变成了一种奢侈。
+featured: true
 ---
 
 > 在这个AI能瞬间生成一切的时代，“亲手制作”反而成了一种奢侈。

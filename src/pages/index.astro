@@ -5,15 +5,16 @@ import Hero from '../components/Hero.astro';
 import PostMetadata from '../components/PostMetadata.astro';
 import PostPreview from '../components/PostPreview.astro';
 import PhotoWall from '../components/PhotoWall.astro';
+import PostDeck from '../components/PostDeck.astro';
 import siteConfig from '../data/site-config';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { filterPublishedPosts, sortItemsByDateDesc } from '../utils/data-utils';
+import { sortItemsByDateDesc } from '../utils/data-utils';
 import { getPostPreview } from '../utils/post-preview';
 
-const posts = filterPublishedPosts(await getCollection('blog')).sort(sortItemsByDateDesc);
+const posts = (await getCollection('blog')).sort(sortItemsByDateDesc);
 const latestPost = posts[0];
-const featuredPosts = posts.filter(({ data }) => data.isFeatured);
 const latestPostContentPreview = getPostPreview(latestPost?.body);
+const featuredPosts = posts.filter(({ data }) => data.featured);
 ---
 
 <BaseLayout description={siteConfig.description}>
@@ -34,9 +35,9 @@ const latestPostContentPreview = getPostPreview(latestPost?.body);
                     </h2>
                     <PostMetadata
                         class="mt-1.5"
-                        publishDate={latestPost.data.publishDate}
-                        updatedDate={latestPost.data.updatedDate}
-                        isAiFree={latestPost.data.isAiFree}
+                        published={latestPost.data.published}
+                        updated={latestPost.data.updated}
+                        aiFree={latestPost.data.aiFree}
                         compact
                     />
                     {latestPostContentPreview && <p class="text-main/80 mt-2 line-clamp-3 max-w-3xl text-base leading-7">{latestPostContentPreview}</p>}
@@ -50,16 +51,17 @@ const latestPostContentPreview = getPostPreview(latestPost?.body);
     }
     <PhotoWall preview />
     {
-        featuredPosts?.length > 0 && (
-            <div class="mb-16 sm:mb-24">
+        featuredPosts.length > 0 && (
+            <section id="writings" class="mb-16 sm:mb-24">
                 <h2 class="mb-12 font-serif text-2xl italic sm:mb-16">Selected Writings</h2>
                 {featuredPosts.map((post) => (
                     <PostPreview post={post} class="mb-10 sm:mb-12" headingLevel="h3" />
                 ))}
                 <div class="mt-12 sm:mt-16">
-                    <Button href="/blog">全部文章</Button>
+                    <Button href="/blog/">全部文章</Button>
                 </div>
-            </div>
+            </section>
         )
     }
+    {posts.length > 0 && <PostDeck posts={posts} />}
 </BaseLayout>

@@ -1,6 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
-const urls = (await getCollection('blog', ({ data }) => !data.isDraft)).map((post) => '/blog/' + post.id + '/');
+const urls = (await getCollection('blog')).map((post) => '/blog/' + post.id + '/');
 ---
 
 {

@@ -17,7 +17,7 @@ function render(markdown, site) {
 }
 
 export async function GET({ site }) {
-    const posts = await getCollection('blog', ({ data }) => !data.isDraft);
+    const posts = await getCollection('blog');
     const footer = '<aside>' + render(footerMarkdown, site) + '</aside>';
     const freeRangeNotice =
         '<p style="border:1px solid rgba(127,127,127,.25);border-radius:8px;padding:12px;line-height:1.7">' +
@@ -25,9 +25,9 @@ export async function GET({ site }) {
     const items = posts.map(({ id, body, data }) => ({
         title: data.title,
         description: data.excerpt?.trim() || getPostPreview(body),
-        content: render(body, site) + (data.isAiFree ? freeRangeNotice : '') + footer,
+        content: render(body, site) + (data.aiFree ? freeRangeNotice : '') + footer,
         link: '/blog/' + id + '/',
-        pubDate: data.publishDate
+        pubDate: data.published
     }));
     for (const track of tracks) {
         const src = new URL(track.src, site).href;

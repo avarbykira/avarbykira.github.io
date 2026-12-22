@@ -1,14 +1,12 @@
 ---
 title: 初学者困境与「用数量逼近质量」
-publishDate: '2026-05-18-17-00'
-excerpt: 创意工作者之所以痛苦，不是因为没有审美，而是因为审美已经走在前面了，但执行能力、技术、经验，还跟不上脑子里的「理想作品」
+published: 2026-05-18T17:00
 tags:
-- music
-- create
-- thoughts
-isFeatured: true
-isAiFree: false
-isDraft: false
+  - create
+  - thoughts
+  - music
+excerpt: 创意工作者之所以痛苦，不是因为没有审美，而是因为审美已经走在前面了，但执行能力、技术、经验，还跟不上脑子里的「理想作品」
+featured: true
 ---
 
 上周末在 [Herbert](https://herbertlui.net/) 的博客读到了[这篇文章](https://herbertlui.net/ira-glass-and-the-gap/)，讨论初学者困境 (The Taste Gap)。

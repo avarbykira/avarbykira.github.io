@@ -8,6 +8,11 @@ import siteConfig from './src/data/site-config';
 // https://astro.build/config
 export default defineConfig({
     site: siteConfig.website,
+    redirects: {
+        '/tags/emotional/': '/tags/relationship/',
+        '/tags/jellyfish/': '/tags/friends/',
+        '/tags/writings/': '/tags/life/'
+    },
     vite: {
         plugins: [tailwindcss()]
     },

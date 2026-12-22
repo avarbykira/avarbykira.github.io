@@ -41,9 +41,8 @@ const siteConfig: SiteConfig = {
     },
     subscribe: {
         enabled: true,
-        title: '用 RSS 收到水母公园的新文章',
         href: '/rss.xml',
-        buttonText: '订阅 RSS'
+        buttonText: 'RSS 订阅'
     },
     postsPerPage: 8
 };

@@ -54,11 +54,11 @@ const blog = defineCollection({
         z.object({
             ...shared,
             excerpt: z.string().nullish(),
-            publishDate: contentDateSchema,
-            updatedDate: contentDateSchema.optional(),
-            isAiFree: z.boolean().default(false),
-            isDraft: z.boolean().default(false),
-            isFeatured: z.boolean().default(false),
+            created: contentDateSchema.optional(),
+            published: contentDateSchema,
+            updated: contentDateSchema.optional(),
+            aiFree: z.boolean().default(false),
+            featured: z.boolean().default(false),
             tags: z.array(z.string()).default([]),
             seo: seoSchema(image).optional()
         })

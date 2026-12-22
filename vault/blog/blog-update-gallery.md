@@ -1,12 +1,9 @@
 ---
 title: Blog 基础设施更新｜新增照片展示页面
-publishDate: '2026-05-26-16-00'
-excerpt: 新开了 Gallery 页面，类似 Instagram 的图片展示，快来看看吧～
-isAiFree: false
+published: 2026-05-26T16:00
 tags:
-- blog
-- coding
-isFeatured: false
+  - blog
+excerpt: 新开了 Gallery 页面，类似 Instagram 的图片展示，快来看看吧～
 ---
 
 昨天（2026年5月25日），朋友发给我[[jellyfish-by-zyn|两张她画的水母]]给我。超级可爱！

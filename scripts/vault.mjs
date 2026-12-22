@@ -1,7 +1,7 @@
 import { realpathSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync, unlinkSync, copyFileSync, statSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { createHash } from 'node:crypto';
-import { parse, stringify } from 'yaml';
+import { Document, Scalar, parse } from 'yaml';
 import { slug } from 'github-slugger';
 import { marked } from 'marked';
 import sharp from 'sharp';
@@ -53,7 +53,26 @@ function readNotes() {
                 continue;
             }
             const data = parse(header[1]);
-            if (!data || data.isDraft) continue;
+            if (!data) continue;
+            if (section === 'blog') {
+                // 显式留空的发布时间始终表示草稿。仍兼容旧格式的文章。
+                if (!Object.hasOwn(data, 'published')) {
+                    data.published = data.isDraft ? null : data.publishDate;
+                    // 旧版 Astro 把纯日期读成 UTC 零点，保留这个已发布的时间。
+                    if (typeof data.published === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(data.published)) {
+                        data.published += 'T00:00:00Z';
+                    }
+                }
+                if (data.published == null || (typeof data.published === 'string' && !data.published.trim())) continue;
+                data.updated ??= data.updatedDate;
+                data.featured ??= data.isFeatured;
+                data.aiFree ??= data.isAiFree;
+                for (const key of ['publishDate', 'updatedDate', 'isDraft', 'isFeatured', 'isAiFree']) delete data[key];
+                // 不把未填写的可选字段写进生成后的 YAML。
+                for (const key of ['created', 'updated', 'featured', 'aiFree']) {
+                    if (data[key] == null) delete data[key];
+                }
+            } else if (data.isDraft) continue;
             const id = basename(file, '.md').normalize('NFC');
             if (
                 !id ||
@@ -203,7 +222,15 @@ export async function prepare() {
     for (const note of notes) await convert(note, notes, outputs, attachments, tracks);
     for (const n of notes) {
         const backlinks = notes.filter((m) => m !== n && m.links.has(decodeURI(n.url.slice(0, -1)))).map((m) => ({ url: m.url, title: m.data.title }));
-        save(n.section + '/' + n.id + '.md', '---\n' + stringify({ ...n.data, photos: n.photos, backlinks }) + '---\n' + n.body);
+        const header = new Document({ ...n.data, photos: n.photos, backlinks });
+        if (n.section === 'blog') {
+            // 让日期解析器拿到原字符串，避免 YAML 把无时区的时间提前转成 UTC。
+            for (const key of ['created', 'published', 'updated']) {
+                const date = header.get(key, true);
+                if (date instanceof Scalar && typeof date.value === 'string') date.type = Scalar.QUOTE_DOUBLE;
+            }
+        }
+        save(n.section + '/' + n.id + '.md', '---\n' + header.toString() + '---\n' + n.body);
     }
     finish();
 }

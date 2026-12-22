@@ -1,12 +1,10 @@
 ---
 title: 我的五一假期
-publishDate: '2026-05-07-11-30'
-excerpt: 2026年的五一假期我做了什么
+published: 2026-05-07T11:30
 tags:
-- writings
-- life
-isFeatured: false
-isAiFree: true
+  - life
+excerpt: 2026年的五一假期我做了什么
+aiFree: true
 ---
 
 致水母公园所有的游客朋友们：迟来的五一假期快乐！

@@ -1,8 +1,9 @@
 ---
-title: "背包里的臭鸡蛋"
-publishDate: "2026-12-21-20-41"
-isDraft: false
-isAiFree: true
+title: 背包里的臭鸡蛋
+published: 2026-12-21T20:41
+tags:
+  - life
+aiFree: true
 ---
 
 收到了从家里寄来的包裹，是两件羽绒服，还有一个很久没用的徒步背包。

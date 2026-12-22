@@ -1,0 +1,79 @@
+---
+import { getCollection } from 'astro:content';
+import { getAllTags } from '../utils/data-utils';
+
+type Props = { current?: string };
+const { current } = Astro.props;
+const tags = getAllTags(await getCollection('blog')).sort((a, b) => b.posts.length - a.posts.length || a.name.localeCompare(b.name, 'zh-CN'));
+---
+
+<nav aria-label="所有标签" class="max-w-2xl" data-tag-index>
+    <ul class="index">
+        {
+            tags.map(({ id, name, posts }) => (
+                <li>
+                    <a href={`/tags/${id}/`} aria-current={current === id ? 'page' : undefined}>
+                        {name}
+                        <span class="count">
+                            {posts.length}
+                            <span class="sr-only"> 篇</span>
+                        </span>
+                    </a>
+                </li>
+            ))
+        }
+    </ul>
+</nav>
+
+<script>
+    import { applyStripeColor } from '../utils/stripe-color';
+
+    document.addEventListener('astro:page-load', () => {
+        const selected = document.querySelector<HTMLElement>('[data-tag-index] a[aria-current]');
+        if (selected) applyStripeColor(selected);
+    });
+</script>
+
+<style>
+    .index {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.35rem 0.55rem;
+        padding: 0;
+        list-style: none;
+    }
+    .index li:nth-child(3n + 2) {
+        margin-inline-end: 0.38rem;
+    }
+    .index a {
+        display: inline-flex;
+        align-items: baseline;
+        gap: 0.48em;
+        min-height: 2.35rem;
+        padding: 0.36rem 0.62rem 0.27rem;
+        border-bottom: 1px solid color-mix(in srgb, currentColor 27%, transparent);
+        border-radius: 1px 1px 0 0;
+        font-family: var(--font-serif);
+        font-size: 1rem;
+        text-decoration: none;
+    }
+    .index a:hover {
+        background: var(--bg-muted);
+    }
+    .index a[aria-current] {
+        --stripe: #dc5046;
+        border-bottom-color: var(--stripe);
+        box-shadow: inset 0 -3px var(--stripe);
+        font-weight: 600;
+    }
+    .index a:focus-visible {
+        outline: 1px dashed currentColor;
+        outline-offset: 3px;
+    }
+    .count {
+        opacity: 0.66;
+        font-size: 0.78em;
+        font-variant-numeric: tabular-nums;
+    }
+</style>

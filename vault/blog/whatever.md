@@ -1,11 +1,9 @@
 ---
 title: 不知道在写什么
-publishDate: '2027-04-21-10-30'
-excerpt: 小诗一则 
-tags:
-- thoughts
-isFeatured: false
-isDraft: true
+published:
+legacyDate: 2027-04-21T10:30
+tags: []
+excerpt: 小诗一则
 ---
 
 我想我更喜欢我自己。

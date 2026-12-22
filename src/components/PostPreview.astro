@@ -7,7 +7,7 @@ import { getPostPreview } from '../utils/post-preview';
 type Props = { post: CollectionEntry<'blog'>; class?: string; headingLevel?: 'h2' | 'h3' };
 
 const { post, class: className, headingLevel = 'h2' } = Astro.props;
-const { title, publishDate, updatedDate, isAiFree } = post.data;
+const { title, published, updated, aiFree } = post.data;
 const preview = getPostPreview(post.body);
 const TitleTag = headingLevel;
 ---
@@ -22,7 +22,7 @@ const TitleTag = headingLevel;
                 {title}
             </a>
         </TitleTag>
-        <PostMetadata class="mt-1" publishDate={publishDate} updatedDate={updatedDate} isAiFree={isAiFree} compact />
+        <PostMetadata class="mt-1" published={published} updated={updated} aiFree={aiFree} compact />
         {preview && <p class="text-main/80 mt-2 line-clamp-3 text-sm leading-relaxed">{preview}</p>}
     </div>
     <div

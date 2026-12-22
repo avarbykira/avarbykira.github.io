@@ -1,12 +1,10 @@
 ---
 title: 新住所好难选
-publishDate: '2026-06-23-16-00'
-excerpt: 两间差不多大的房子，一间交通更方便，一间室内空间更大。最后还是选择了更适合打造成工作室的那一间。
+published:
+legacyDate: 2026-06-23T16:00
 tags:
-- life
-isFeatured: false
-isAiFree: false
-isDraft: true
+  - life
+excerpt: 两间差不多大的房子，一间交通更方便，一间室内空间更大。最后还是选择了更适合打造成工作室的那一间。
 ---
 
 如[[life-update-260622|昨天的博文]]所述，我最近在准备搬家。

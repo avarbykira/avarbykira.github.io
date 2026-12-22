@@ -1,14 +1,9 @@
 ---
 title: 对身体好一点
-publishDate: '2026-07-03-10-00'
-excerpt: 如果一双常穿的鞋、一台每天用的手机都值得多花点心思，那我们更应该认真维护自己的身体。
+published: 2026-07-03T10:00
 tags:
-- thoughts
-- life
-- health
-isFeatured: false
-isAiFree: false
-isDraft: false
+  - health
+excerpt: 如果一双常穿的鞋、一台每天用的手机都值得多花点心思，那我们更应该认真维护自己的身体。
 ---
 
 最近在买东西的时候，我会越来越在意「使用频率」这件事。

@@ -11,12 +11,11 @@ import LongImageShare from '../../components/LongImageShare.astro';
 import PostMetadata from '../../components/PostMetadata.astro';
 import PostPreview from '../../components/PostPreview.astro';
 import Subscribe from '../../components/Subscribe.astro';
-import { filterPublishedPosts, sortItemsByDateDesc } from '../../utils/data-utils';
-import { slugify } from '../../utils/common-utils';
+import { getAllTags, sortItemsByDateDesc } from '../../utils/data-utils';
 import { getPostPreview } from '../../utils/post-preview';
 
 export async function getStaticPaths() {
-    const posts = filterPublishedPosts(await getCollection('blog')).sort(sortItemsByDateDesc);
+    const posts = (await getCollection('blog')).sort(sortItemsByDateDesc);
     const postCount = posts.length;
     return posts.map((post, index) => ({
         params: { id: post.id },
@@ -32,7 +31,8 @@ type Props = { post: CollectionEntry<'blog'>; prevPost: CollectionEntry<'blog'> 
 
 const { href } = Astro.url;
 const { post, prevPost, nextPost } = Astro.props;
-const { title, publishDate, updatedDate, excerpt, tags = [], seo, isAiFree } = post.data;
+const { title, published, updated, excerpt, seo, aiFree } = post.data;
+const tags = getAllTags([post]);
 const { Content, headings } = await render(post);
 const tableOfContents = headings.filter((heading) => heading.depth <= 4);
 const description = seo?.description ?? (excerpt?.trim() || getPostPreview(post.body));
@@ -44,7 +44,7 @@ const description = seo?.description ?? (excerpt?.trim() || getPostPreview(post.
             <article class="mb-16 sm:mb-24" data-long-image-source>
                 <header class="mb-7 sm:mb-9">
                     <h1 class="font-serif text-3xl leading-[1.18] font-medium sm:text-5xl sm:leading-[1.15]">{title}</h1>
-                    <PostMetadata class="mt-3 sm:mt-4" publishDate={publishDate} updatedDate={updatedDate} isAiFree={isAiFree} />
+                    <PostMetadata class="mt-3 sm:mt-4" published={published} updated={updated} aiFree={aiFree} />
                 </header>
                 {
                     tableOfContents.length > 0 && (
@@ -58,7 +58,7 @@ const description = seo?.description ?? (excerpt?.trim() || getPostPreview(post.
                 </div>
                 <Backlinks links={post.data.backlinks} />
                 <footer class="mt-10 sm:mt-15">
-                    {isAiFree && <AiFreeCard class="mb-12 sm:mb-15" />}
+                    {aiFree && <AiFreeCard class="mb-12 sm:mb-15" />}
                     <div
                         class="border-main/20 flex flex-wrap items-center justify-between gap-6 border-t pt-8 text-sm sm:pt-8 sm:text-base"
                         data-long-image-exclude
@@ -66,9 +66,9 @@ const description = seo?.description ?? (excerpt?.trim() || getPostPreview(post.
                         {
                             tags.length > 0 && (
                                 <div class="flex flex-wrap gap-x-5 gap-y-1 text-sm">
-                                    {tags.map((tag) => (
-                                        <a class="text-main hover:underline" href={`/tags/${slugify(tag)}`}>
-                                            #{tag}
+                                    {tags.map(({ id, name }) => (
+                                        <a class="text-main hover:underline" href={`/tags/${id}/`}>
+                                            #{name}
                                         </a>
                                     ))}
                                 </div>
@@ -92,7 +92,7 @@ const description = seo?.description ?? (excerpt?.trim() || getPostPreview(post.
                     </div>
                 )
             }
-            <Subscribe class="my-16 sm:my-24" />
+            <Subscribe class="my-8" />
         </div>
     </div>
 </BaseLayout>

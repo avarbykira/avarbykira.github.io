@@ -1,13 +1,11 @@
 ---
 title: 微妙的负担
-publishDate: '2026-05-11-10-00'
-excerpt: 从「晚安」引发的对亲密关系的小想法
+published: 2026-05-11T10:00
 tags:
-- relationship
-- thoughts
-isFeatured: false
-isAiFree: true
-isDraft: false
+  - relationship
+  - thoughts
+excerpt: 从「晚安」引发的对亲密关系的小想法
+aiFree: true
 ---
 
 情侣异地恋的时候，总是希望尽可能通过语言传达情感，互道晚安是一件长久以来大家会做的事情。但我突然意识到，这种行为好像会变成一种负担，甚至有损感情。

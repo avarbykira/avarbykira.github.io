@@ -1,39 +1,105 @@
 ---
 import type { GetStaticPathsOptions, Page } from 'astro';
 import { type CollectionEntry, getCollection } from 'astro:content';
-import Pagination from '../../../components/Pagination.astro';
+import TagIndex from '../../../components/TagIndex.astro';
 import PostPreview from '../../../components/PostPreview.astro';
-import siteConfig from '../../../data/site-config';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
-import { filterPublishedPosts, getAllTags, getPostsByTag, sortItemsByDateDesc } from '../../../utils/data-utils';
+import { getAllTags, sortItemsByDateDesc } from '../../../utils/data-utils';
+
+type Props = { page: Page<CollectionEntry<'blog'>>; name: string } | { redirect: string };
 
 export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
-    const posts = filterPublishedPosts(await getCollection('blog')).sort(sortItemsByDateDesc);
-    const tags = getAllTags(posts);
-
-    return tags.flatMap((tag) => {
-        const filteredPosts = getPostsByTag(posts, tag.id);
-        return paginate(filteredPosts, {
-            params: { id: tag.id },
-            pageSize: siteConfig.postsPerPage || 4
+    const posts = (await getCollection('blog')).sort(sortItemsByDateDesc);
+    return getAllTags(posts).flatMap<{ params: { id: string; page?: string }; props: Props }>(({ id, name, posts }) => {
+        const pages = paginate(posts, {
+            params: { id },
+            props: { name },
+            pageSize: 4
         });
+        // 两个标签各有一个旧分页。内容够分两页时直接恢复原分页。
+        if (pages.length === 1 && ['life', 'thoughts'].includes(id)) {
+            return [...pages, { params: { id, page: '2' }, props: { redirect: `/tags/${id}/` } }];
+        }
+        return pages;
     });
 }
 
-type Props = { page: Page<CollectionEntry<'blog'>> };
-
-const { page } = Astro.props;
-const blog = page.data;
-const params = Astro.params;
-const allPosts = filterPublishedPosts(await getCollection('blog'));
-const allTags = getAllTags(allPosts);
-const currentTag = allTags.find((tag) => {
-    return tag.id === params.id;
-});
+if ('redirect' in Astro.props) return Astro.redirect(Astro.props.redirect);
+const { page, name } = Astro.props;
 ---
 
-<BaseLayout title={`标签 · ${currentTag?.name}`} description={`浏览水母公园的文章 · ${currentTag?.name}`} showHeader={false}>
-    <h1 class="mb-12 font-serif text-2xl leading-tight italic sm:mb-16 sm:text-4xl">标签 · "{currentTag?.name}"</h1>
-    {blog.map((post) => <PostPreview post={post} class="mb-10 sm:mb-12" />)}
-    <Pagination page={page} class="my-16 sm:my-24" />
+<BaseLayout title={`标签 · ${name}`} description={`浏览水母公园的文章 · ${name}`} showHeader={false}>
+    <header class="mb-10 sm:mb-14">
+        <h1 class="mb-8 font-serif text-2xl italic sm:mb-10 sm:text-4xl"><a href="/tags/">Tags</a></h1>
+        <TagIndex current={Astro.params.id} />
+    </header>
+    {
+        page.url.prev && (
+            <a class="mb-8 inline-block text-sm hover:underline" href={page.url.prev}>
+                ← 上一页
+            </a>
+        )
+    }
+    <tag-feed class="block" aria-label={name}>
+        <div data-posts>
+            {page.data.map((post) => <PostPreview post={post} class="mb-10 sm:mb-12" />)}
+        </div>
+        {
+            page.url.next && (
+                <a data-next class="inline-block text-sm underline underline-offset-4" href={page.url.next}>
+                    加载更多
+                </a>
+            )
+        }
+        <span class="sr-only" role="status"></span>
+    </tag-feed>
 </BaseLayout>
+
+<script>
+    class TagFeed extends HTMLElement {
+        private observer?: IntersectionObserver;
+        private request?: AbortController;
+
+        connectedCallback() {
+            const next = this.querySelector<HTMLAnchorElement>('[data-next]');
+            if (!next || !('IntersectionObserver' in window)) return;
+            const posts = this.querySelector('[data-posts]')!;
+            const status = this.querySelector('[role="status"]')!;
+            const observer = new IntersectionObserver(
+                async ([entry]) => {
+                    if (!entry.isIntersecting || !this.isConnected) return;
+                    observer.unobserve(next);
+                    const request = new AbortController();
+                    this.request = request;
+                    try {
+                        const response = await fetch(next.href, { signal: request.signal });
+                        if (!response.ok) throw new Error(String(response.status));
+                        const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
+                        const batch = doc.querySelector('tag-feed [data-posts]');
+                        if (!batch?.childElementCount || request.signal.aborted) return;
+                        const count = batch.childElementCount;
+                        posts.append(...batch.children);
+                        status.textContent = `已加载 ${count} 篇文章，共 ${posts.childElementCount} 篇`;
+                        const href = doc.querySelector('tag-feed [data-next]')?.getAttribute('href');
+                        if (!href) return next.remove();
+                        next.href = href;
+                        observer.observe(next);
+                    } catch {
+                        // 网络异常时保留原生分页链接，可手动继续阅读。
+                        if (!request.signal.aborted) next.textContent = '下一页 →';
+                    }
+                },
+                { rootMargin: '0px 0px 180px' }
+            );
+            this.observer = observer;
+            observer.observe(next);
+        }
+
+        disconnectedCallback() {
+            this.observer?.disconnect();
+            this.request?.abort();
+        }
+    }
+
+    customElements.define('tag-feed', TagFeed);
+</script>

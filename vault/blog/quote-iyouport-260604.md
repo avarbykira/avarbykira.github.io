@@ -1,12 +1,10 @@
 ---
 title: 引用 iyouport 博文 260604
-publishDate: '2026-06-04-11-00'
-excerpt: 原文链接：[2026这个六月，请允许我说点‘难听’的话（Zine 序）](https://iyouport.substack.com/p/2026zine)
+published: 2026-06-04T11:00
 tags:
-- quote
-isFeatured: false
-isAiFree: true
-# isDraft: true
+  - quote
+excerpt: 原文链接：[2026这个六月，请允许我说点‘难听’的话（Zine 序）](https://iyouport.substack.com/p/2026zine)
+aiFree: true
 ---
 
 > 我不再接受我无法改变的东西，我正在改变我无法接受的东西。 

@@ -1,11 +1,10 @@
 ---
 title: Blog 问题挑战！
-publishDate: '2026-04-24-11-00'
-excerpt: Blog 问题大挑战！来看看我为什么写 Blog，又是如何从头搭建 Blog 的吧！
-isAiFree: true
+published: 2026-04-24T11:00
 tags:
-- life
-isFeatured: false
+  - blog
+excerpt: Blog 问题大挑战！来看看我为什么写 Blog，又是如何从头搭建 Blog 的吧！
+aiFree: true
 ---
 
 在 [Wiwi 的博客](https://wiwi.blog/)上看到了一个蛮有意思的 [Blog 问题挑战](https://wiwi.blog/blog/blog-questions-challenge)，我也来写一个吧！

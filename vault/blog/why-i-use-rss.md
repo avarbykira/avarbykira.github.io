@@ -1,13 +1,10 @@
 ---
 title: 为什么我用 RSS，且为什么你也应该用
-publishDate: '2026-06-10-00-00'
-excerpt: RSS 不是复古玩具，而是一种把信息消费权拿回来的方式。你可以自己决定读什么、怎么读，也可以离算法和平台稍微远一点。
+published: 2026-06-10T00:00
 tags:
-- life
-- habit
-isFeatured: false
-isAiFree: false
-isDraft: false
+  - blog
+  - habit
+excerpt: RSS 不是复古玩具，而是一种把信息消费权拿回来的方式。你可以自己决定读什么、怎么读，也可以离算法和平台稍微远一点。
 ---
 
 最近我又重新开始整理 RSS 订阅。

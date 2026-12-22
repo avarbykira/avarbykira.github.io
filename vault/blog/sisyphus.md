@@ -1,12 +1,10 @@
 ---
 title: 西西弗斯，痛苦，和滚落的石头
-publishDate: '2026-09-25-17-00'
-excerpt: 西西弗斯是谁？
+published: 2026-09-25T17:00
 tags:
-- thoughts
-isFeatured: false
-isAiFree: true
-isDraft: false
+  - thoughts
+excerpt: 西西弗斯是谁？
+aiFree: true
 ---
 
 「应该认为，西西弗斯是幸福的。」因为他认识到生活的荒谬，并接受了它，通过反抗荒谬而达到充实。

@@ -23,6 +23,8 @@ const minDepth = Math.min(...headings.map(({ depth }) => depth));
 </post-contents>
 
 <script>
+    import { applyStripeColor } from '../utils/stripe-color';
+
     class PostContents extends HTMLElement {
         private listeners?: AbortController;
 
@@ -45,7 +47,10 @@ const minDepth = Math.min(...headings.map(({ depth }) => depth));
                 const active = sections.findLast(({ heading }) => heading.getBoundingClientRect().top <= position)?.link;
                 if (current === active) return;
                 current?.removeAttribute('aria-current');
-                active?.setAttribute('aria-current', 'location');
+                if (active) {
+                    applyStripeColor(active);
+                    active.setAttribute('aria-current', 'location');
+                }
                 current = active;
             };
 
@@ -130,7 +135,7 @@ const minDepth = Math.min(...headings.map(({ depth }) => depth));
         inset-block-start: 0.97em;
         width: 0.65rem;
         height: 2px;
-        background: light-dark(#237b75, #73c4b5);
+        background: var(--stripe);
         content: '';
     }
 

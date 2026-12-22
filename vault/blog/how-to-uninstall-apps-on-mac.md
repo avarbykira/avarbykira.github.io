@@ -1,11 +1,9 @@
 ---
 title: 小技巧｜在 Mac 上如何卸载程序
-publishDate: '2026-04-20-10-30'
-excerpt: 从 App Store、Homebrew 到官网安装的软件，我整理了几种在 Mac 上卸载应用的方法，尽量把程序和残留文件一起清理干净。
+published: 2026-04-20T10:30
 tags:
-- tips
-isFeatured: false
-# isDraft: true
+  - tips
+excerpt: 从 App Store、Homebrew 到官网安装的软件，我整理了几种在 Mac 上卸载应用的方法，尽量把程序和残留文件一起清理干净。
 ---
 
 前阵子我尝试用本地 LLM 自动补全代码，于是在 VSCode 里装了 Continue 插件。这个插件会通过 Ollama 拉起模型。之前我就因为觉得它不太好用卸载过一次，结果后来重新安装时，发现上次留下的用户配置还在。那时候我就有点不爽，心说 Mac 上删东西这件事好像也没想象的那么省心。

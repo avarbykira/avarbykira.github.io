@@ -1,8 +1,9 @@
 ---
 title: 朋友画了水母送给我！
-publishDate: '2026-05-26'
+published: 2026-05-26T08:00
+tags:
+  - friends
 excerpt: 朋友画了水母送给我！发个博客纪念一下～
-tags: [jellyfish, friends]
 ---
 
 朋友画了两只水母送给我！好可爱！

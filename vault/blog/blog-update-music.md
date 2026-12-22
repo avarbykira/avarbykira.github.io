@@ -1,12 +1,11 @@
 ---
 title: Blog 基础设施更新｜可以听歌咯
-publishDate: '2026-04-30-15-00'
-excerpt: 新开了 Music 页面，还做了很好看的 UI！后面我会把歌曲慢慢发上来～
-isAiFree: true
+published: 2026-04-30T15:00
 tags:
-- blog
-- coding
-isFeatured: false
+  - blog
+  - music
+excerpt: 新开了 Music 页面，还做了很好看的 UI！后面我会把歌曲慢慢发上来～
+aiFree: true
 ---
 
 一转眼已经五天没有更新博客了！说好的日更呢？又一个倒掉的 flag……

@@ -1,13 +1,11 @@
 ---
 title: 2026年度计划（距今年结束还有60%）
-publishDate: '2026-05-27-11-00'
-excerpt: 迟来的年度计划~
+published: 2026-05-27T11:00
 tags:
-- plan
-- life
-isFeatured: false
-isAiFree: true
-# isDraft: false
+  - plan
+  - life
+excerpt: 迟来的年度计划~
+aiFree: true
 ---
 
 怎么有人今年过了一半才开始写年度计划啊！

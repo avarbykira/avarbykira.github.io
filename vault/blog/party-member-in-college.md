@@ -1,10 +1,9 @@
 ---
 title: 在大学入党的人
-publishDate: '2026-05-07-15-30'
-excerpt: 我对大学期间入党/加入学生会的人，有一些经验主义的刻板印象…… 
+published:
+legacyDate: 2026-05-07T15:30
 tags:
-- thoughts
-isFeatured: false
-isAiFree: true
-isDraft: true
+  - thoughts
+excerpt: 我对大学期间入党/加入学生会的人，有一些经验主义的刻板印象……
+aiFree: true
 ---

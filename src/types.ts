@@ -18,7 +18,6 @@ export type Hero = {
 
 export type Subscribe = {
     enabled?: boolean;
-    title?: string;
     href?: string;
     buttonText?: string;
 };

@@ -1,13 +1,10 @@
 ---
 title: 用命令行 AI 工具「听」完一期播客
-publishDate: '2026-05-22-10-00'
-excerpt: 把播客转成文字后，我终于能「听」完播客了。用 yt-dlp 下载音频，再通过 whisper-cpp 本地转录，我发现很多原本听不下去的长内容，其实更适合阅读：废话可以跳过，重点能快速扫描，甚至还能看出哪些地方用了 AI。
+published: 2026-05-22T10:00
 tags:
-- coding
-- life
-isFeatured: false
-isAiFree: false
-isDraft: false
+  - coding
+  - ai
+excerpt: 把播客转成文字后，我终于能「听」完播客了。用 yt-dlp 下载音频，再通过 whisper-cpp 本地转录，我发现很多原本听不下去的长内容，其实更适合阅读：废话可以跳过，重点能快速扫描，甚至还能看出哪些地方用了 AI。
 ---
 
 ### TLDR

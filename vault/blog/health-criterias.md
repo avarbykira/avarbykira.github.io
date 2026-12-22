@@ -1,13 +1,10 @@
 ---
 title: 可持续健康生活准则
-publishDate: '2026-05-17-16-30'
-excerpt: 选择越少，决策成本越低。保持健康、可持续，这是我希望自己能够遵循的准则。
+published: 2026-05-17T16:30
 tags:
-- thoughts
-- life
-- health
-isFeatured: false
-# isDraft: true
+  - health
+  - habit
+excerpt: 选择越少，决策成本越低。保持健康、可持续，这是我希望自己能够遵循的准则。
 ---
 
 ### 非必要不吃糖

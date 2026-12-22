@@ -1,10 +1,11 @@
 ---
 title: 慢一点，会比较快
-publishDate: '2026-04-19-16-00'
-excerpt: 当你忘记Progress时，Progress自然会出现。
+published: 2026-04-19T16:00
 tags:
-- thoughts
-isFeatured: true
+  - habit
+  - thoughts
+excerpt: 当你忘记Progress时，Progress自然会出现。
+featured: true
 ---
 
 最近越来越觉得我们需要有耐心一点，

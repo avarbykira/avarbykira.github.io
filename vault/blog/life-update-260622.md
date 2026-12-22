@@ -1,12 +1,10 @@
 ---
 title: 生活更新 260622
-publishDate: '2026-06-22-16-00'
-excerpt: 工作转向、端午回家、重新做音乐、准备搬家，也把健身计划重新捡起来。六月下旬的生活更新。
+published: 2026-06-22T16:00
 tags:
-- life
-isFeatured: false
-isAiFree: false
-isDraft: false
+  - life
+  - music
+excerpt: 工作转向、端午回家、重新做音乐、准备搬家，也把健身计划重新捡起来。六月下旬的生活更新。
 ---
 
 朋友们，好久不见！

@@ -3,28 +3,28 @@ import FormattedDate from './FormattedDate.astro';
 import FreeRangeLabel from './FreeRangeLabel.astro';
 
 type Props = {
-    publishDate: Date;
-    updatedDate?: Date;
-    isAiFree: boolean;
+    published: Date;
+    updated?: Date;
+    aiFree: boolean;
     compact?: boolean;
     class?: string;
 };
 
-const { publishDate, updatedDate, isAiFree, compact = false, class: className } = Astro.props;
+const { published, updated, aiFree, compact = false, class: className } = Astro.props;
 ---
 
 <div class:list={['post-metadata relative flex flex-wrap items-center gap-x-3 gap-y-1 text-sm leading-5', compact && 'pointer-events-none', className]}>
     <div class="text-main/70 flex flex-wrap items-baseline gap-x-1">
-        <FormattedDate date={publishDate} />
+        <FormattedDate date={published} />
         {
-            updatedDate && (
+            updated && (
                 <span>
-                    (更新于 <FormattedDate date={updatedDate} />)
+                    (更新于 <FormattedDate date={updated} />)
                 </span>
             )
         }
     </div>
-    {isAiFree && <FreeRangeLabel compact={compact} />}
+    {aiFree && <FreeRangeLabel compact={compact} />}
 </div>
 
 <style>

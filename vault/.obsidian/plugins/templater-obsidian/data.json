@@ -1,14 +1,27 @@
 {
   "data_version": 2,
+  "command_timeout": 5,
   "templates_folder": "_templates",
-  "trigger_on_file_creation": true,
+  "templates_pairs": [],
   "trigger_on_file_creation_mode": "folder",
   "only_trigger_for_matching_files": true,
+  "auto_jump_to_cursor": false,
+  "jump_to_cursor_after_file_name": false,
+  "shell_path": "",
+  "user_scripts_folder": "",
   "folder_templates": [
     {
       "folder": "blog",
       "template": "_templates/博客文章.md"
     }
   ],
+  "file_templates": [],
+  "syntax_highlighting": true,
+  "syntax_highlighting_mobile": false,
+  "enabled_templates_hotkeys": [],
+  "startup_templates": [],
+  "intellisense_render": "1",
+  "ignore_folders_on_creation": [],
+  "trigger_on_file_creation": true,
   "enable_system_commands": false
 }

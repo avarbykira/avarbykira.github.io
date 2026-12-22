@@ -1,10 +1,11 @@
 ---
 title: BlogBlog 同乐会｜我的「生产力」故事
-publishDate: '2026-04-23-13-30'
-excerpt: 从刚开始的着迷，到排斥任何相关内容，再到现在能够平静地看待它，我对「生产力」的理解走过了三个阶段。
+published: 2026-04-23T13:30
 tags:
-- thoughts
-isFeatured: true
+  - habit
+  - thoughts
+excerpt: 从刚开始的着迷，到排斥任何相关内容，再到现在能够平静地看待它，我对「生产力」的理解走过了三个阶段。
+featured: true
 ---
 
 > 這是我的「[BlogBlog 同樂會 - 2026 年 4 月](https://blogblog.club/party)」的投稿文章。本月主題是「[生產力](https://www.wen-lab.tw/blogblog-party-productivity)」，由 [Wen](https://www.wen-lab.tw) 主持。如果你有自己的部落格，歡迎一起來參加！

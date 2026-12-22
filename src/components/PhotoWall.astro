@@ -3,7 +3,7 @@ import { getCollection } from 'astro:content';
 import { sortItemsByDateDesc } from '../utils/data-utils';
 
 const { preview = false } = Astro.props;
-const posts = (await getCollection('blog', ({ data }) => !data.isDraft)).sort(sortItemsByDateDesc);
+const posts = (await getCollection('blog')).sort(sortItemsByDateDesc);
 const photos = posts.flatMap((post) =>
     post.data.photos.map((photo) => ({
         ...photo,

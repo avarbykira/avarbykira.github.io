@@ -1,12 +1,10 @@
 ---
 title: 最近在做什么 260726
-publishDate: '2026-07-26-11-00'
-excerpt: 熬夜赶混音、体检亮红灯，也重新整理了一下工作和生活的重心。七月的一次生活更新。
+published: 2026-07-26T11:00
 tags:
-- life
-isFeatured: false
-isAiFree: false
-isDraft: false
+  - life
+  - music
+excerpt: 熬夜赶混音、体检亮红灯，也重新整理了一下工作和生活的重心。七月的一次生活更新。
 ---
 
 将近一个月没有更新，本博客自创立以来最久的一次……
