@@ -2,22 +2,26 @@
 import { type CollectionEntry } from 'astro:content';
 import ArrowRight from '../assets/icons/arrow-right.svg';
 import FormattedDate from './FormattedDate.astro';
+import FreeRangeLabel from './FreeRangeLabel.astro';
 import { getPostPreview } from '../utils/post-preview';
 
 type Props = { post: CollectionEntry<'blog'>; class?: string; headingLevel?: 'h2' | 'h3' };
 
 const { post, class: className, headingLevel = 'h2' } = Astro.props;
-const { title, publishDate, updatedDate } = post.data;
+const { title, publishDate, updatedDate, isAiFree } = post.data;
 const preview = getPostPreview(post.body);
 const TitleTag = headingLevel;
 ---
 
-<a class:list={['group flex items-start justify-between gap-8', className]} href={`/blog/${post.id}/`}>
+<div class:list={['group relative flex items-start justify-between gap-8', className]}>
     <div class="grow">
-        <TitleTag
-            class="font-serif text-xl leading-tight font-medium group-hover:underline group-hover:decoration-dashed group-hover:decoration-1 group-hover:underline-offset-4 sm:text-2xl"
-        >
-            {title}
+        <TitleTag class="font-serif text-xl leading-tight font-medium sm:text-2xl">
+            <a
+                class="after:absolute after:inset-0 after:content-[''] hover:underline hover:decoration-dashed hover:decoration-1 hover:underline-offset-4"
+                href={`/blog/${post.id}/`}
+            >
+                {title}
+            </a>
         </TitleTag>
         <div class="mt-1 text-sm leading-normal">
             <FormattedDate date={publishDate} />
@@ -32,9 +36,13 @@ const TitleTag = headingLevel;
                 )
             }
         </div>
+        {isAiFree && <FreeRangeLabel />}
         {preview && <p class="text-main/80 mt-3 line-clamp-3 text-sm leading-relaxed">{preview}</p>}
     </div>
-    <div class="hidden font-serif italic opacity-0 transition group-hover:opacity-100 sm:inline-flex sm:shrink-0 sm:items-center sm:gap-1">
+    <div
+        aria-hidden="true"
+        class="hidden font-serif italic opacity-0 transition group-focus-within:opacity-100 group-hover:opacity-100 sm:inline-flex sm:shrink-0 sm:items-center sm:gap-1"
+    >
         阅读全文 <ArrowRight class="h-4 w-4 fill-current" />
     </div>
-</a>
+</div>

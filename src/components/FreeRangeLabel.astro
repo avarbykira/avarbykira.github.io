@@ -1,0 +1,130 @@
+---
+import { freeRangeWriting } from '../data/free-range-writing';
+---
+
+<details class="free-range-label" data-free-range-label data-long-image-exclude>
+    <summary><span aria-hidden="true">🌱</span> {freeRangeWriting.title}</summary>
+    <p>{freeRangeWriting.description}</p>
+</details>
+
+<script>
+    function findLabel(target: EventTarget | null) {
+        return target instanceof Element ? target.closest<HTMLDetailsElement>('[data-free-range-label]') : null;
+    }
+
+    function close(label: HTMLDetailsElement) {
+        delete label.dataset.pinned;
+        label.open = false;
+    }
+
+    document.addEventListener('pointerover', (event) => {
+        if (event.pointerType !== 'mouse') return;
+        const label = findLabel(event.target);
+        if (label && label !== findLabel(event.relatedTarget)) label.open = true;
+    });
+
+    document.addEventListener('pointerout', (event) => {
+        if (event.pointerType !== 'mouse') return;
+        const label = findLabel(event.target);
+        if (label && label !== findLabel(event.relatedTarget) && !label.hasAttribute('data-pinned')) close(label);
+    });
+
+    document.addEventListener('click', (event) => {
+        const clicked = findLabel(event.target);
+        document.querySelectorAll<HTMLDetailsElement>('[data-free-range-label][open]').forEach((label) => {
+            if (label !== clicked) close(label);
+        });
+        if (!clicked || !(event.target instanceof Element) || !event.target.closest('summary')) return;
+
+        event.preventDefault();
+        if (clicked.hasAttribute('data-pinned')) {
+            close(clicked);
+        } else {
+            clicked.dataset.pinned = '';
+            clicked.open = true;
+        }
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape') return;
+        document.querySelectorAll<HTMLDetailsElement>('[data-free-range-label][open]').forEach(close);
+    });
+</script>
+
+<style>
+    .free-range-label {
+        position: relative;
+        z-index: 1;
+        width: fit-content;
+        margin-top: 0.55rem;
+        font-size: 0.75rem;
+        line-height: 1.5;
+    }
+
+    .free-range-label[open] {
+        z-index: 2;
+    }
+
+    summary {
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+        min-height: 2rem;
+        padding: 0.2rem 0.6rem;
+        border: 1px solid color-mix(in srgb, var(--text-main) 9%, transparent);
+        border-radius: 999px;
+        color: #465d39;
+        background: color-mix(in srgb, #83976c 11%, var(--bg-main));
+        cursor: pointer;
+        list-style: none;
+    }
+
+    summary::-webkit-details-marker {
+        display: none;
+    }
+
+    :global(.dark) summary {
+        color: #bad0a7;
+    }
+
+    summary:focus-visible {
+        outline: 1px solid currentColor;
+        outline-offset: 3px;
+    }
+
+    p {
+        position: absolute;
+        inset-block-start: calc(100% + 0.4rem);
+        inset-inline-start: 0;
+        width: max-content;
+        max-width: min(19rem, calc(100vw - 2rem));
+        margin: 0;
+        padding: 0.55rem 0.75rem;
+        border: 1px solid var(--border-soft);
+        border-radius: 0.35rem;
+        background: var(--bg-main);
+        color: var(--text-main);
+        font-size: 0.8125rem;
+    }
+
+    p::before {
+        position: absolute;
+        inset: -0.45rem 0 auto;
+        height: 0.45rem;
+        content: '';
+    }
+
+    @media (min-width: 640px) and (hover: hover) {
+        p {
+            inset-block-start: 50%;
+            inset-inline-start: calc(100% + 0.45rem);
+            transform: translateY(-50%);
+        }
+
+        p::before {
+            inset: 0 auto 0 -0.5rem;
+            width: 0.5rem;
+            height: auto;
+        }
+    }
+</style>

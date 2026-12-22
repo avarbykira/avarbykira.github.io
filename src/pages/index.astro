@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import Button from '../components/Button.astro';
 import FormattedDate from '../components/FormattedDate.astro';
+import FreeRangeLabel from '../components/FreeRangeLabel.astro';
 import Hero from '../components/Hero.astro';
 import PostPreview from '../components/PostPreview.astro';
 import PhotoWall from '../components/PhotoWall.astro';
@@ -29,12 +30,18 @@ const latestPostContentPreview = getPostPreview(latestPost?.body);
                     </div>
                 </div>
 
-                <a href={`/blog/${latestPost.id}/`} class="group block">
-                    <h2 class="max-w-3xl font-serif text-2xl leading-tight font-medium group-hover:underline group-hover:decoration-dashed group-hover:decoration-1 group-hover:underline-offset-4 sm:text-3xl">
-                        {latestPost.data.title}
+                <div class="relative">
+                    <h2 class="max-w-3xl font-serif text-2xl leading-tight font-medium sm:text-3xl">
+                        <a
+                            class="after:absolute after:inset-0 after:content-[''] hover:underline hover:decoration-dashed hover:decoration-1 hover:underline-offset-4"
+                            href={`/blog/${latestPost.id}/`}
+                        >
+                            {latestPost.data.title}
+                        </a>
                     </h2>
+                    {latestPost.data.isAiFree && <FreeRangeLabel />}
                     {latestPostContentPreview && <p class="text-main/80 mt-3 line-clamp-3 max-w-3xl text-base leading-7">{latestPostContentPreview}</p>}
-                </a>
+                </div>
 
                 <div class="mt-7 flex items-center gap-7">
                     <RandomPost />

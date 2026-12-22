@@ -7,6 +7,7 @@ import Backlinks from '../../components/Backlinks.astro';
 import Contents from '../../components/Contents.astro';
 import Button from '../../components/Button.astro';
 import AiFreeCard from '../../components/AiFreeCard.astro';
+import FreeRangeLabel from '../../components/FreeRangeLabel.astro';
 import FormattedDate from '../../components/FormattedDate.astro';
 import LongImageShare from '../../components/LongImageShare.astro';
 import PostPreview from '../../components/PostPreview.astro';
@@ -57,6 +58,7 @@ const description = seo?.description ?? (excerpt?.trim() || getPostPreview(post.
                             )
                         }
                     </div>
+                    {isAiFree && <FreeRangeLabel />}
                 </header>
                 {
                     tableOfContents.length > 0 && (

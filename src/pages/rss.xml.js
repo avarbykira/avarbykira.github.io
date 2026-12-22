@@ -2,7 +2,7 @@ import rss from '@astrojs/rss';
 import { getCollection } from 'astro:content';
 import { marked, Renderer } from 'marked';
 import siteConfig from '../data/site-config.ts';
-import aiFreeMarkdown from '../data/rss/ai-free.md?raw';
+import { freeRangeWriting } from '../data/free-range-writing';
 import footerMarkdown from '../data/rss/footer.md?raw';
 import tracks from '../../.jellypark/tracks.json';
 import { getPostPreview } from '../utils/post-preview';
@@ -19,10 +19,13 @@ function render(markdown, site) {
 export async function GET({ site }) {
     const posts = await getCollection('blog', ({ data }) => !data.isDraft);
     const footer = '<aside>' + render(footerMarkdown, site) + '</aside>';
+    const freeRangeNotice =
+        '<p style="border:1px solid rgba(127,127,127,.25);border-radius:8px;padding:12px;line-height:1.7">' +
+        `<strong>🌱 ${freeRangeWriting.title}</strong><br>${freeRangeWriting.description}。</p>`;
     const items = posts.map(({ id, body, data }) => ({
         title: data.title,
         description: data.excerpt?.trim() || getPostPreview(body),
-        content: render(body, site) + (data.isAiFree ? '<blockquote>' + render(aiFreeMarkdown, site) + '</blockquote>' : '') + footer,
+        content: render(body, site) + (data.isAiFree ? freeRangeNotice : '') + footer,
         link: '/blog/' + id + '/',
         pubDate: data.publishDate
     }));
