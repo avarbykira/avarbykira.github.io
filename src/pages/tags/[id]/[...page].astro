@@ -2,7 +2,7 @@
 import type { GetStaticPathsOptions, Page } from 'astro';
 import { type CollectionEntry, getCollection } from 'astro:content';
 import TagIndex from '../../../components/TagIndex.astro';
-import PostPreview from '../../../components/PostPreview.astro';
+import PostFeed from '../../../components/PostFeed.astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { getAllTags, sortItemsByDateDesc } from '../../../utils/data-utils';
 
@@ -33,73 +33,5 @@ const { page, name } = Astro.props;
         <h1 class="mb-8 font-serif text-2xl italic sm:mb-10 sm:text-4xl"><a href="/tags/">Tags</a></h1>
         <TagIndex current={Astro.params.id} />
     </header>
-    {
-        page.url.prev && (
-            <a class="mb-8 inline-block text-sm hover:underline" href={page.url.prev}>
-                ← 上一页
-            </a>
-        )
-    }
-    <tag-feed class="block" aria-label={name}>
-        <div data-posts>
-            {page.data.map((post) => <PostPreview post={post} class="mb-10 sm:mb-12" />)}
-        </div>
-        {
-            page.url.next && (
-                <a data-next class="inline-block text-sm underline underline-offset-4" href={page.url.next}>
-                    加载更多
-                </a>
-            )
-        }
-        <span class="sr-only" role="status"></span>
-    </tag-feed>
+    <PostFeed page={page} label={name} />
 </BaseLayout>
-
-<script>
-    class TagFeed extends HTMLElement {
-        private observer?: IntersectionObserver;
-        private request?: AbortController;
-
-        connectedCallback() {
-            const next = this.querySelector<HTMLAnchorElement>('[data-next]');
-            if (!next || !('IntersectionObserver' in window)) return;
-            const posts = this.querySelector('[data-posts]')!;
-            const status = this.querySelector('[role="status"]')!;
-            const observer = new IntersectionObserver(
-                async ([entry]) => {
-                    if (!entry.isIntersecting || !this.isConnected) return;
-                    observer.unobserve(next);
-                    const request = new AbortController();
-                    this.request = request;
-                    try {
-                        const response = await fetch(next.href, { signal: request.signal });
-                        if (!response.ok) throw new Error(String(response.status));
-                        const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
-                        const batch = doc.querySelector('tag-feed [data-posts]');
-                        if (!batch?.childElementCount || request.signal.aborted) return;
-                        const count = batch.childElementCount;
-                        posts.append(...batch.children);
-                        status.textContent = `已加载 ${count} 篇文章，共 ${posts.childElementCount} 篇`;
-                        const href = doc.querySelector('tag-feed [data-next]')?.getAttribute('href');
-                        if (!href) return next.remove();
-                        next.href = href;
-                        observer.observe(next);
-                    } catch {
-                        // 网络异常时保留原生分页链接，可手动继续阅读。
-                        if (!request.signal.aborted) next.textContent = '下一页 →';
-                    }
-                },
-                { rootMargin: '0px 0px 180px' }
-            );
-            this.observer = observer;
-            observer.observe(next);
-        }
-
-        disconnectedCallback() {
-            this.observer?.disconnect();
-            this.request?.abort();
-        }
-    }
-
-    customElements.define('tag-feed', TagFeed);
-</script>

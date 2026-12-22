@@ -1,8 +1,7 @@
 ---
 import type { GetStaticPathsOptions, Page } from 'astro';
 import { type CollectionEntry, getCollection } from 'astro:content';
-import Pagination from '../../components/Pagination.astro';
-import PostPreview from '../../components/PostPreview.astro';
+import PostFeed from '../../components/PostFeed.astro';
 import RandomPost from '../../components/RandomPost.astro';
 import siteConfig from '../../data/site-config';
 import BaseLayout from '../../layouts/BaseLayout.astro';
@@ -16,11 +15,9 @@ export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
 type Props = { page: Page<CollectionEntry<'blog'>> };
 
 const { page } = Astro.props;
-const blog = page.data;
 ---
 
 <BaseLayout title="Blog" description="水母公园的全部文章，按发布时间倒序排列。" showHeader={false}>
     <div class="mb-12 flex items-center justify-between"><h1 class="font-serif text-2xl italic sm:text-4xl">Blog</h1><RandomPost /></div>
-    {blog.map((post) => <PostPreview post={post} class="mb-10 sm:mb-12" />)}
-    <Pagination page={page} class="my-16 sm:my-24" />
+    <PostFeed page={page} label="全部文章" />
 </BaseLayout>

@@ -61,6 +61,26 @@ const first = cards[0];
     .draw {
         padding-inline: 1rem;
         min-width: 7rem;
+        touch-action: manipulation;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-touch-callout: none;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+        .draw.sweeping {
+            animation: shake 145ms linear infinite;
+        }
+    }
+    @keyframes shake {
+        25% {
+            transform: translate(-2px, -1px) rotate(-3deg);
+        }
+        50% {
+            transform: translate(1px, 1px) rotate(1deg);
+        }
+        75% {
+            transform: translate(2px, -1px) rotate(3deg);
+        }
     }
     .draw:active,
     .pickup:active {
@@ -254,9 +274,10 @@ const first = cards[0];
                 draw.querySelector('span')!.textContent = reviewing ? 'Next' : 'Random';
             }
 
-            function turn(previous: boolean) {
+            function turn(previous: boolean, sweeping = false) {
                 if (cursor === total || (previous && (reviewing || cursor === 0))) return;
-                const direction = previous ? 1 : -1;
+                const direction = sweeping ? (cursor % 2 ? 1 : -1) : previous ? 1 : -1;
+                const fall = sweeping ? Math.random() * 65 - 30 : 30;
                 const focused = controls.contains(document.activeElement);
                 const old = card.cloneNode(true) as HTMLElement;
                 old.inert = true;
@@ -275,10 +296,14 @@ const first = cards[0];
                 old.animate(
                     [
                         { transform: old.style.transform || 'none', opacity: 1 },
-                        { transform: `translate(${direction * 105}%, 30%) rotate(${direction * 17}deg)`, opacity: 0 }
+                        { transform: `translate(${direction * 105}%, ${fall}%) rotate(${direction * (sweeping ? 30 : 17)}deg)`, opacity: 0 }
                     ],
-                    { duration: 350, easing: 'cubic-bezier(.25,.65,.35,1)' }
+                    { duration: sweeping ? 260 : 350, easing: 'cubic-bezier(.25,.65,.35,1)' }
                 ).onfinish = () => old.remove();
+                if (sweeping) {
+                    draw.querySelector('svg')!.animate({ rotate: ['0deg', '180deg'] }, 115);
+                    return;
+                }
                 card.animate([{ transform: 'translateY(4px) rotate(1.2deg)' }, { transform: 'rotate(-.3deg)', offset: 0.7 }, { transform: 'none' }], 280);
                 draw.querySelector('svg')!.animate({ rotate: ['0deg', `${-direction * 180}deg`] }, { duration: 320, easing: 'ease-out' });
             }
@@ -301,13 +326,47 @@ const first = cards[0];
                     );
                 });
             };
-            draw.onclick = () => turn(false);
+            // 长按连续扫纸，松开时忽略浏览器随后合成的那一次点击。
+            let holdTimer = 0;
+            let swept = false;
+            function stopSweep() {
+                clearTimeout(holdTimer);
+                draw.classList.remove('sweeping');
+                card.removeAttribute('aria-busy');
+            }
+            function sweep() {
+                swept = true;
+                draw.classList.add('sweeping');
+                card.setAttribute('aria-busy', 'true');
+                turn(false, true);
+                if (cursor === total) stopSweep();
+                else holdTimer = window.setTimeout(sweep, 120);
+            }
+            draw.onpointerdown = (event) => {
+                if (!event.isPrimary || event.button !== 0) return;
+                swept = false;
+                if (reviewing) return;
+                draw.setPointerCapture(event.pointerId);
+                holdTimer = window.setTimeout(sweep, 360);
+            };
+            draw.onpointerup = draw.onpointercancel = draw.onlostpointercapture = stopSweep;
+            draw.oncontextmenu = (event) => event.preventDefault();
+            draw.onclick = (event) => {
+                if (!swept || event.detail === 0) turn(false);
+            };
             back.onclick = () => turn(true);
             shuffle();
             render();
             if (total < 2) return;
             stack.classList.add('active');
-            this.cleanup = () => clearTimeout(timer);
+            window.addEventListener('blur', stopSweep);
+            document.addEventListener('visibilitychange', stopSweep);
+            this.cleanup = () => {
+                clearTimeout(timer);
+                stopSweep();
+                window.removeEventListener('blur', stopSweep);
+                document.removeEventListener('visibilitychange', stopSweep);
+            };
 
             function settle() {
                 const transform = card.style.transform;
