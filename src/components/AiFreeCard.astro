@@ -1,5 +1,6 @@
 ---
 import { freeRangeWriting } from '../data/free-range-writing';
+import FreeRangeSprout from './FreeRangeSprout.astro';
 
 type Props = { class?: string };
 
@@ -9,11 +10,7 @@ const [firstLine, secondLine] = freeRangeWriting.wording;
 
 <aside class:list={['aifb', className]} aria-labelledby="free-range-banner-title">
     <p class="banner-title" id="free-range-banner-title">
-        <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
-            <path d="M15 27Q17 14 27 7M16 21Q14 15 6 13M9 27Q15 25 22 27" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path>
-            <path d="M18 16Q16 5 30 4Q29 16 18 16M15 19Q4 21 2 10Q14 9 15 19" fill="var(--leaf)"></path>
-            <path d="M18 16L25 9M15 19L7 13.8" stroke="var(--banner-bg)" stroke-linecap="round"></path>
-        </svg>
+        <FreeRangeSprout class="size-[1.4rem] shrink-0 min-[511px]:size-[1.65rem]" />
         <span>Free-Range <em>Writing</em></span>
     </p>
     <p class="banner-description">{firstLine}<span aria-hidden="true">·</span><span class="sr-only">，</span>{secondLine}</p>
@@ -22,7 +19,8 @@ const [firstLine, secondLine] = freeRangeWriting.wording;
 <style>
     .aifb {
         --banner-bg: light-dark(#e9eddf, #252c23);
-        --leaf: light-dark(#718a51, #92a97b);
+        --free-range-leaf: light-dark(#718a51, #92a97b);
+        --free-range-paper: var(--banner-bg);
         display: flex;
         flex-wrap: wrap;
         align-items: center;
@@ -58,12 +56,6 @@ const [firstLine, secondLine] = freeRangeWriting.wording;
         font-weight: 400;
     }
 
-    svg {
-        width: 1.65rem;
-        height: 1.65rem;
-        flex: none;
-    }
-
     .banner-description {
         margin: 0;
         font-size: 0.8125rem;
@@ -79,11 +71,6 @@ const [firstLine, secondLine] = freeRangeWriting.wording;
         .aifb {
             flex-direction: column;
             padding-block: 0.7rem;
-        }
-
-        svg {
-            width: 1.4rem;
-            height: 1.4rem;
         }
     }
 </style>

@@ -1,8 +1,7 @@
 ---
 import { type CollectionEntry } from 'astro:content';
 import ArrowRight from '../assets/icons/arrow-right.svg';
-import FormattedDate from './FormattedDate.astro';
-import FreeRangeLabel from './FreeRangeLabel.astro';
+import PostMetadata from './PostMetadata.astro';
 import { getPostPreview } from '../utils/post-preview';
 
 type Props = { post: CollectionEntry<'blog'>; class?: string; headingLevel?: 'h2' | 'h3' };
@@ -14,7 +13,7 @@ const TitleTag = headingLevel;
 ---
 
 <div class:list={['group relative flex items-start justify-between gap-8', className]}>
-    <div class="grow">
+    <div class="min-w-0 grow">
         <TitleTag class="font-serif text-xl leading-tight font-medium sm:text-2xl">
             <a
                 class="after:absolute after:inset-0 after:content-[''] hover:underline hover:decoration-dashed hover:decoration-1 hover:underline-offset-4"
@@ -23,21 +22,8 @@ const TitleTag = headingLevel;
                 {title}
             </a>
         </TitleTag>
-        <div class="mt-1 text-sm leading-normal">
-            <FormattedDate date={publishDate} />
-            {
-                updatedDate && (
-                    <>
-                        {' '}
-                        <span>
-                            (更新于 <FormattedDate date={updatedDate} />)
-                        </span>
-                    </>
-                )
-            }
-        </div>
-        {isAiFree && <FreeRangeLabel />}
-        {preview && <p class="text-main/80 mt-3 line-clamp-3 text-sm leading-relaxed">{preview}</p>}
+        <PostMetadata class="mt-1" publishDate={publishDate} updatedDate={updatedDate} isAiFree={isAiFree} compact />
+        {preview && <p class="text-main/80 mt-2 line-clamp-3 text-sm leading-relaxed">{preview}</p>}
     </div>
     <div
         aria-hidden="true"

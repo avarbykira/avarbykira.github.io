@@ -1,9 +1,12 @@
 ---
 import { freeRangeWriting } from '../data/free-range-writing';
+import FreeRangeSprout from './FreeRangeSprout.astro';
+
+const { compact = false } = Astro.props as { compact?: boolean };
 ---
 
-<details class="free-range-label" data-free-range-label data-long-image-exclude>
-    <summary><span aria-hidden="true">🌱</span> {freeRangeWriting.title}</summary>
+<details class:list={['free-range-label', { compact }]} data-free-range-label data-long-image-exclude>
+    <summary><FreeRangeSprout class="size-4 shrink-0" />{freeRangeWriting.title}</summary>
     <p>{freeRangeWriting.description}</p>
 </details>
 
@@ -49,34 +52,43 @@ import { freeRangeWriting } from '../data/free-range-writing';
         if (event.key !== 'Escape') return;
         document.querySelectorAll<HTMLDetailsElement>('[data-free-range-label][open]').forEach(close);
     });
+
+    document.addEventListener('focusout', (event) => {
+        const label = findLabel(event.target);
+        if (label && label !== findLabel(event.relatedTarget)) close(label);
+    });
 </script>
 
 <style>
     .free-range-label {
-        position: relative;
-        z-index: 1;
         width: fit-content;
-        margin-top: 0.55rem;
         font-size: 0.75rem;
         line-height: 1.5;
     }
 
-    .free-range-label[open] {
-        z-index: 2;
-    }
-
     summary {
+        position: relative;
+        z-index: 1;
         display: flex;
         align-items: center;
-        gap: 0.35rem;
-        min-height: 2rem;
-        padding: 0.2rem 0.6rem;
+        gap: 0.25rem;
+        min-height: 1.75rem;
+        padding: 0.15rem 0.5rem;
         border: 1px solid color-mix(in srgb, var(--text-main) 9%, transparent);
         border-radius: 999px;
         color: #465d39;
         background: color-mix(in srgb, #83976c 11%, var(--bg-main));
         cursor: pointer;
         list-style: none;
+        pointer-events: auto;
+    }
+
+    .compact summary {
+        min-height: 1.5rem;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: none;
     }
 
     summary::-webkit-details-marker {
@@ -94,7 +106,8 @@ import { freeRangeWriting } from '../data/free-range-writing';
 
     p {
         position: absolute;
-        inset-block-start: calc(100% + 0.4rem);
+        z-index: 2;
+        inset-block-end: 0;
         inset-inline-start: 0;
         width: max-content;
         max-width: min(19rem, calc(100vw - 2rem));
@@ -105,18 +118,24 @@ import { freeRangeWriting } from '../data/free-range-writing';
         background: var(--bg-main);
         color: var(--text-main);
         font-size: 0.8125rem;
+        pointer-events: auto;
     }
 
     p::before {
         position: absolute;
-        inset: -0.45rem 0 auto;
-        height: 0.45rem;
+        inset: -0.75rem 0 auto;
+        height: 0.75rem;
         content: '';
     }
 
     @media (min-width: 640px) and (hover: hover) {
+        .free-range-label {
+            position: relative;
+        }
+
         p {
             inset-block-start: 50%;
+            inset-block-end: auto;
             inset-inline-start: calc(100% + 0.45rem);
             transform: translateY(-50%);
         }

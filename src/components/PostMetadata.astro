@@ -1,0 +1,36 @@
+---
+import FormattedDate from './FormattedDate.astro';
+import FreeRangeLabel from './FreeRangeLabel.astro';
+
+type Props = {
+    publishDate: Date;
+    updatedDate?: Date;
+    isAiFree: boolean;
+    compact?: boolean;
+    class?: string;
+};
+
+const { publishDate, updatedDate, isAiFree, compact = false, class: className } = Astro.props;
+---
+
+<div class:list={['post-metadata relative flex flex-wrap items-center gap-x-3 gap-y-1 text-sm leading-5', compact && 'pointer-events-none', className]}>
+    <div class="text-main/70 flex flex-wrap items-baseline gap-x-1">
+        <FormattedDate date={publishDate} />
+        {
+            updatedDate && (
+                <span>
+                    (更新于 <FormattedDate date={updatedDate} />)
+                </span>
+            )
+        }
+    </div>
+    {isAiFree && <FreeRangeLabel compact={compact} />}
+</div>
+
+<style>
+    @media (max-width: 639px), (hover: none) {
+        .post-metadata:has(> [data-free-range-label][open]) {
+            padding-block-end: 3rem;
+        }
+    }
+</style>

@@ -1,0 +1,10 @@
+---
+type Props = { class?: string };
+const { class: className } = Astro.props;
+---
+
+<svg class={className} viewBox="0 0 32 32" fill="none" aria-hidden="true">
+    <path d="M15 27Q17 14 27 7M16 21Q14 15 6 13M9 27Q15 25 22 27" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path>
+    <path d="M18 16Q16 5 30 4Q29 16 18 16M15 19Q4 21 2 10Q14 9 15 19" fill="var(--free-range-leaf, currentColor)"></path>
+    <path d="M18 16L25 9M15 19L7 13.8" stroke="var(--free-range-paper, var(--bg-main))" stroke-linecap="round"></path>
+</svg>

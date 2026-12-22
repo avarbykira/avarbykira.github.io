@@ -7,9 +7,8 @@ import Backlinks from '../../components/Backlinks.astro';
 import Contents from '../../components/Contents.astro';
 import Button from '../../components/Button.astro';
 import AiFreeCard from '../../components/AiFreeCard.astro';
-import FreeRangeLabel from '../../components/FreeRangeLabel.astro';
-import FormattedDate from '../../components/FormattedDate.astro';
 import LongImageShare from '../../components/LongImageShare.astro';
+import PostMetadata from '../../components/PostMetadata.astro';
 import PostPreview from '../../components/PostPreview.astro';
 import Subscribe from '../../components/Subscribe.astro';
 import { filterPublishedPosts, sortItemsByDateDesc } from '../../utils/data-utils';
@@ -43,22 +42,9 @@ const description = seo?.description ?? (excerpt?.trim() || getPostPreview(post.
     <div class="blog-post-layout">
         <div class="mx-auto max-w-3xl">
             <article class="mb-16 sm:mb-24" data-long-image-source>
-                <header class="mb-8">
-                    <h1 class="font-serif text-3xl leading-tight font-medium sm:text-5xl sm:leading-tight">{title}</h1>
-                    <div class="mt-4 text-sm">
-                        <FormattedDate date={publishDate} />
-                        {
-                            updatedDate && (
-                                <>
-                                    {' '}
-                                    <span>
-                                        (更新于 <FormattedDate date={updatedDate} />)
-                                    </span>
-                                </>
-                            )
-                        }
-                    </div>
-                    {isAiFree && <FreeRangeLabel />}
+                <header class="mb-7 sm:mb-9">
+                    <h1 class="font-serif text-3xl leading-[1.18] font-medium sm:text-5xl sm:leading-[1.15]">{title}</h1>
+                    <PostMetadata class="mt-3 sm:mt-4" publishDate={publishDate} updatedDate={updatedDate} isAiFree={isAiFree} />
                 </header>
                 {
                     tableOfContents.length > 0 && (

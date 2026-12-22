@@ -1,12 +1,10 @@
 ---
 import { getCollection } from 'astro:content';
 import Button from '../components/Button.astro';
-import FormattedDate from '../components/FormattedDate.astro';
-import FreeRangeLabel from '../components/FreeRangeLabel.astro';
 import Hero from '../components/Hero.astro';
+import PostMetadata from '../components/PostMetadata.astro';
 import PostPreview from '../components/PostPreview.astro';
 import PhotoWall from '../components/PhotoWall.astro';
-import RandomPost from '../components/RandomPost.astro';
 import siteConfig from '../data/site-config';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { filterPublishedPosts, sortItemsByDateDesc } from '../utils/data-utils';
@@ -23,12 +21,7 @@ const latestPostContentPreview = getPostPreview(latestPost?.body);
     {
         latestPost && (
             <section class="border-main/10 mb-12 border-y py-8 sm:mb-14 sm:py-10">
-                <div class="mb-4 flex items-center justify-between gap-4 sm:mb-5">
-                    <p class="text-main/60 text-[0.7rem] font-medium tracking-[0.28em] uppercase">Latest Post</p>
-                    <div class="text-main/70 text-sm">
-                        <FormattedDate date={latestPost.data.publishDate} />
-                    </div>
-                </div>
+                <p class="text-main/60 mb-4 text-[0.7rem] font-medium tracking-[0.28em] uppercase sm:mb-5">Latest Post</p>
 
                 <div class="relative">
                     <h2 class="max-w-3xl font-serif text-2xl leading-tight font-medium sm:text-3xl">
@@ -39,12 +32,17 @@ const latestPostContentPreview = getPostPreview(latestPost?.body);
                             {latestPost.data.title}
                         </a>
                     </h2>
-                    {latestPost.data.isAiFree && <FreeRangeLabel />}
-                    {latestPostContentPreview && <p class="text-main/80 mt-3 line-clamp-3 max-w-3xl text-base leading-7">{latestPostContentPreview}</p>}
+                    <PostMetadata
+                        class="mt-1.5"
+                        publishDate={latestPost.data.publishDate}
+                        updatedDate={latestPost.data.updatedDate}
+                        isAiFree={latestPost.data.isAiFree}
+                        compact
+                    />
+                    {latestPostContentPreview && <p class="text-main/80 mt-2 line-clamp-3 max-w-3xl text-base leading-7">{latestPostContentPreview}</p>}
                 </div>
 
-                <div class="mt-7 flex items-center gap-7">
-                    <RandomPost />
+                <div class="mt-6">
                     <Button href={`/blog/${latestPost.id}/`}>阅读全文</Button>
                 </div>
             </section>
