@@ -66,8 +66,10 @@ const photos = posts.flatMap((post) =>
 }
 <style>
     .wall {
-        margin: 0 auto 4.5rem;
-        max-width: 100%;
+        width: 100%;
+    }
+    .wall[data-preview='false'] {
+        margin-bottom: 4.5rem;
     }
     header,
     footer,
@@ -78,7 +80,7 @@ const photos = posts.flatMap((post) =>
         gap: 0.6rem;
     }
     header {
-        margin-bottom: 1.6rem;
+        margin-bottom: 1rem;
     }
     button,
     header a {

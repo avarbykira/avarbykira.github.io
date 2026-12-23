@@ -18,50 +18,54 @@ const featuredPosts = posts.filter(({ data }) => data.featured);
 ---
 
 <BaseLayout description={siteConfig.description}>
-    <Hero {...siteConfig.hero} />
-    {
-        latestPost && (
-            <section class="border-main/10 mb-12 border-y py-8 sm:mb-14 sm:py-10">
-                <p class="text-main/60 mb-4 text-[0.7rem] font-medium tracking-[0.28em] uppercase sm:mb-5">Latest Post</p>
+    <div class="grid gap-14 sm:gap-18">
+        <Hero {...siteConfig.hero} />
+        {
+            latestPost && (
+                <section class="border-main/10 space-y-4 border-y py-8 sm:py-10">
+                    <p class="text-main/60 text-[0.7rem] font-medium tracking-[0.28em] uppercase">Latest Post</p>
 
-                <div class="relative">
-                    <h2 class="max-w-3xl font-serif text-2xl leading-tight font-medium sm:text-3xl">
-                        <a
-                            class="after:absolute after:inset-0 after:content-[''] hover:underline hover:decoration-dashed hover:decoration-1 hover:underline-offset-4"
-                            href={`/blog/${latestPost.id}/`}
-                        >
-                            {latestPost.data.title}
-                        </a>
-                    </h2>
-                    <PostMetadata
-                        class="mt-1.5"
-                        published={latestPost.data.published}
-                        updated={latestPost.data.updated}
-                        aiFree={latestPost.data.aiFree}
-                        compact
-                    />
-                    {latestPostContentPreview && <p class="text-main/80 mt-2 line-clamp-3 max-w-3xl text-base leading-7">{latestPostContentPreview}</p>}
-                </div>
+                    <div class="relative">
+                        <h2 class="max-w-3xl font-serif text-2xl leading-tight font-medium sm:text-3xl">
+                            <a
+                                class="after:absolute after:inset-0 after:content-[''] hover:underline hover:decoration-dashed hover:decoration-1 hover:underline-offset-4"
+                                href={`/blog/${latestPost.id}/`}
+                            >
+                                {latestPost.data.title}
+                            </a>
+                        </h2>
+                        <PostMetadata
+                            class="mt-1.5"
+                            published={latestPost.data.published}
+                            updated={latestPost.data.updated}
+                            aiFree={latestPost.data.aiFree}
+                            compact
+                        />
+                        {latestPostContentPreview && <p class="text-main/80 mt-2 line-clamp-3 max-w-3xl text-base leading-7">{latestPostContentPreview}</p>}
+                    </div>
 
-                <div class="mt-6">
-                    <Button href={`/blog/${latestPost.id}/`}>阅读全文</Button>
-                </div>
-            </section>
-        )
-    }
-    <PhotoWall preview />
-    {
-        featuredPosts.length > 0 && (
-            <section id="writings" class="mb-16 sm:mb-24">
-                <h2 class="mb-12 font-serif text-2xl italic sm:mb-16">Selected Writings</h2>
-                {featuredPosts.map((post) => (
-                    <PostPreview post={post} class="mb-10 sm:mb-12" headingLevel="h3" />
-                ))}
-                <div class="mt-12 sm:mt-16">
-                    <Button href="/blog/">全部文章</Button>
-                </div>
-            </section>
-        )
-    }
-    {posts.length > 0 && <PostDeck posts={posts} />}
+                    <div>
+                        <Button href={`/blog/${latestPost.id}/`}>阅读全文</Button>
+                    </div>
+                </section>
+            )
+        }
+        <PhotoWall preview />
+        {
+            featuredPosts.length > 0 && (
+                <section id="writings" class="mt-6 sm:mt-10">
+                    <h2 class="mb-7 font-serif text-2xl italic sm:mb-10">Selected Writings</h2>
+                    <div class="grid gap-6 sm:gap-8">
+                        {featuredPosts.map((post) => (
+                            <PostPreview post={post} headingLevel="h3" />
+                        ))}
+                    </div>
+                    <div class="mt-6 sm:mt-8">
+                        <Button href="/blog/">全部文章</Button>
+                    </div>
+                </section>
+            )
+        }
+        {posts.length > 0 && <PostDeck posts={posts} class="mt-4 sm:mt-10" />}
+    </div>
 </BaseLayout>

@@ -123,16 +123,16 @@ const { title, url } = Astro.props;
         const sourceClone = source.cloneNode(true) as HTMLElement;
         sourceClone.querySelectorAll('[data-long-image-exclude]').forEach((element) => element.remove());
 
+        const freeRangeNotice = source.dataset.freeRangeNotice;
         const sourceProse = sourceClone.querySelector<HTMLElement>('.prose');
         if (!sourceProse) {
             const page = createPage(sourceClone, true);
-            appendExportFooter(page, title, url, qrCode);
+            appendExportFooter(page, title, url, qrCode, freeRangeNotice);
             root.append(page);
             return [page];
         }
 
         const contentBlocks = [...sourceProse.children].map((element) => element.cloneNode(true) as HTMLElement);
-        const articleFooter = sourceClone.querySelector<HTMLElement>('footer')?.cloneNode(true) as HTMLElement | undefined;
         const pages: HTMLElement[] = [];
         let page = createPage(sourceClone, true);
         let prose = getPageProse(page);
@@ -151,16 +151,13 @@ const { title, url } = Astro.props;
             }
         }
 
-        if (articleFooter) page.append(articleFooter);
-        appendExportFooter(page, title, url, qrCode);
+        appendExportFooter(page, title, url, qrCode, freeRangeNotice);
 
         if (page.scrollHeight > MAX_PAGE_HEIGHT && prose.children.length > 0) {
-            page.querySelector('footer')?.remove();
             page.querySelector('.long-image-export-footer')?.remove();
             pages.push(page);
             page = createPage(sourceClone, false);
-            if (articleFooter) page.append(articleFooter.cloneNode(true));
-            appendExportFooter(page, title, url, qrCode);
+            appendExportFooter(page, title, url, qrCode, freeRangeNotice);
             root.append(page);
         }
 
@@ -172,7 +169,6 @@ const { title, url } = Astro.props;
         const page = source.cloneNode(true) as HTMLElement;
         page.classList.add('long-image-export-page');
         page.removeAttribute('data-long-image-source');
-        page.querySelector('footer')?.remove();
         if (!includeHeader) page.querySelector('header')?.remove();
         getPageProse(page).replaceChildren();
         return page;
@@ -184,7 +180,7 @@ const { title, url } = Astro.props;
         return prose;
     }
 
-    function appendExportFooter(page: HTMLElement, title: string, url: string, qrCode: string) {
+    function appendExportFooter(page: HTMLElement, title: string, url: string, qrCode: string, freeRangeNotice?: string) {
         const footer = document.createElement('section');
         footer.className = 'long-image-export-footer';
         footer.innerHTML = `
@@ -193,6 +189,7 @@ const { title, url } = Astro.props;
                 <p>扫码阅读原文</p>
                 <strong>${escapeHtml(title)}</strong>
                 <span>${escapeHtml(url)}</span>
+                ${freeRangeNotice ? `<p class="long-image-free-range">${escapeHtml(freeRangeNotice)}</p>` : ''}
             </div>
         `;
         page.append(footer);
@@ -321,11 +318,6 @@ const { title, url } = Astro.props;
         height: auto;
     }
 
-    .long-image-export-page .aifb {
-        margin-top: 2.5rem;
-        margin-bottom: 0;
-    }
-
     .long-image-export-footer {
         display: flex;
         align-items: center;
@@ -357,6 +349,12 @@ const { title, url } = Astro.props;
         color: rgba(23, 23, 23, 0.62);
         font-size: 0.78rem;
         letter-spacing: 0.08em;
+    }
+
+    .long-image-export-footer .long-image-free-range {
+        margin-top: 0.35rem;
+        color: #465d39;
+        letter-spacing: normal;
     }
 
     .long-image-export-footer strong {

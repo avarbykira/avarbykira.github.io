@@ -13,7 +13,7 @@
 
 ### 草稿和标签
 
-在 Obsidian 打开[草稿](vault/草稿.md)，用内置搜索查看 `blog/` 下所有 `published` 留空的文章。旧草稿的原有日期保存在 `legacyDate`，可供日后核对。标签使用 `tags` 属性，可以添加多个，例如 `health`（健康）、`habit`（习惯）和 `blog`（博客）。首页展示文章较多的几个标签，标签页会收录公开文章使用的全部主题。
+在 Obsidian 打开[草稿](vault/草稿.md)，用内置搜索查看 `blog/` 下所有 `published` 留空的文章。旧草稿的原有日期保存在 `legacyDate`，可供日后核对。标签使用 `tags` 属性，可以添加多个，例如 `health`（健康）、`habit`（习惯）和 `blog`（博客）。标签页会收录公开文章使用的全部主题。
 
 ### 双链和相册
 
@@ -46,6 +46,12 @@ Obsidian 按本地附件打开，网站生成带 download 属性的链接，RSS 
 
 把可公开的音频放到 `vault/music/播放列表名/` 下。支持 MP3、M4A、OGG、WAV、FLAC、Opus，实际播放能力取决于浏览器。自动读取内嵌信息，缺标题用文件名，缺封面可用同目录的 cover.jpg、cover.png 或 cover.webp。无封面时显示唱片。文件名和列表路径决定单曲地址，建议保持稳定。使用下划线开头的目录可以跳过扫描。
 
+## 修改站点
+
+- 首页的区块顺序和间距在 [src/pages/index.astro](src/pages/index.astro)，欢迎语在 [src/data/site-config.ts](src/data/site-config.ts)。
+- [文章页](src/pages/blog/[id].astro)负责正文和页尾布局，[PostMetadata.astro](src/components/PostMetadata.astro)负责日期和 Free Range 标签。站内标签、RSS 和长图共用[声明文案](src/data/free-range-writing.ts)。
+- 照片墙预览和相册共用 [PhotoWall.astro](src/components/PhotoWall.astro)，播放器在 [Player.astro](src/components/Player.astro)。
+
 ## 本地检查
 
 使用 Node.js 24 和 pnpm 11.1.2。
@@ -57,4 +63,4 @@ pnpm build
 pnpm preview
 ```
 
-构建先把公开内容转换到本地缓存 `.jellypark/`，再生成 `dist/` 并检查站内链接。直接编辑 vault 原件，不要编辑上述生成目录。照片墙预览和相册共用 `src/components/PhotoWall.astro`，播放器在 `src/components/Player.astro`。
+构建先把公开内容转换到本地缓存 `.jellypark/`，再生成 `dist/` 并检查站内链接。直接编辑 vault 原件，不要编辑上述生成目录。

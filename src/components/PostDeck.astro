@@ -4,8 +4,8 @@ import { getPostPreview } from '../utils/post-preview';
 import { formatDateForDisplay } from '../utils/date-utils';
 import Button from './Button.astro';
 
-type Props = { posts: CollectionEntry<'blog'>[] };
-const { posts } = Astro.props;
+type Props = { posts: CollectionEntry<'blog'>[]; class?: string };
+const { posts, class: className } = Astro.props;
 const cards = posts.map(({ id, data, body }) => ({
     href: `/blog/${id}/`,
     title: data.title,
@@ -15,7 +15,7 @@ const cards = posts.map(({ id, data, body }) => ({
 const first = cards[0];
 ---
 
-<post-deck id="random-post" class="block scroll-mt-20" data-cards={JSON.stringify(cards)}>
+<post-deck id="random-post" class:list={['block scroll-mt-20', className]} data-cards={JSON.stringify(cards)}>
     <header class="flex items-center justify-between">
         <h2 class="font-serif text-2xl italic">Random Post</h2>
         <div class="controls" hidden>
@@ -274,7 +274,8 @@ const first = cards[0];
                 draw.querySelector('span')!.textContent = reviewing ? 'Next' : 'Random';
             }
 
-            function turn(previous: boolean, sweeping = false) {
+            function turn(previous: boolean, sweepInterval = 0) {
+                const sweeping = sweepInterval > 0;
                 if (cursor === total || (previous && (reviewing || cursor === 0))) return;
                 const direction = sweeping ? (cursor % 2 ? 1 : -1) : previous ? 1 : -1;
                 const fall = sweeping ? Math.random() * 65 - 30 : 30;
@@ -298,10 +299,10 @@ const first = cards[0];
                         { transform: old.style.transform || 'none', opacity: 1 },
                         { transform: `translate(${direction * 105}%, ${fall}%) rotate(${direction * (sweeping ? 30 : 17)}deg)`, opacity: 0 }
                     ],
-                    { duration: sweeping ? 260 : 350, easing: 'cubic-bezier(.25,.65,.35,1)' }
+                    { duration: sweeping ? 140 + sweepInterval : 350, easing: 'cubic-bezier(.25,.65,.35,1)' }
                 ).onfinish = () => old.remove();
                 if (sweeping) {
-                    draw.querySelector('svg')!.animate({ rotate: ['0deg', '180deg'] }, 115);
+                    draw.querySelector('svg')!.animate({ rotate: ['0deg', '180deg'] }, sweepInterval);
                     return;
                 }
                 card.animate([{ transform: 'translateY(4px) rotate(1.2deg)' }, { transform: 'rotate(-.3deg)', offset: 0.7 }, { transform: 'none' }], 280);
@@ -334,13 +335,17 @@ const first = cards[0];
                 draw.classList.remove('sweeping');
                 card.removeAttribute('aria-busy');
             }
-            function sweep() {
+            function sweep(interval = 210) {
                 swept = true;
                 draw.classList.add('sweeping');
                 card.setAttribute('aria-busy', 'true');
-                turn(false, true);
+                turn(false, interval);
                 if (cursor === total) stopSweep();
-                else holdTimer = window.setTimeout(sweep, 120);
+                else {
+                    // 每张缩短 8% 的间隔，最快约每秒 18 张。新一次长按从初速开始。
+                    const nextInterval = Math.max(55, interval * 0.92);
+                    holdTimer = window.setTimeout(() => sweep(nextInterval), interval);
+                }
             }
             draw.onpointerdown = (event) => {
                 if (!event.isPrimary || event.button !== 0) return;
