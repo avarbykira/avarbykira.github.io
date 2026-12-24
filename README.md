@@ -6,7 +6,7 @@
 
 1. 在 `vault/blog/` 下新建 Markdown 文件，例如 `rainy-day.md`。文件名手动取，网址为 `/blog/rainy-day/`。移动文件夹不影响网址，改文件名会改变网址。文章文件名须唯一，纯数字留给分页。
 2. 安装并启用 Templater，在每台设备的插件设置中开启 **Trigger Templater on new file creation**。`blog/` 下的新建空笔记会自动填入精确到秒的 `created`，并留空 `published`。也可用命令面板的 **Templates: Insert template** 插入[内置文章模板「文章」](vault/_templates/文章.md)。
-3. 填好 `title` 后写正文。准备发布时填写 `published`，例如 `2026-12-22T21:04:37`，也可只填到分钟或只填日期。模板取本机时间，网站按上海时间解析无时区的时间。发布时间用来生成 RSS 和排列文章。想加入首页精选时可加 `featured: true`，无 AI 创作标记用 `aiFree: true`，更新日期用 `updated`。列表预览取正文开头，`excerpt` 可选，用于 RSS 和页面描述。附件默认保存在 [attachments](vault/attachments/)。
+3. 填好 `title` 后写正文。准备发布时填写 `published`，例如 `2026-12-22T21:04:37`，也可只填到分钟或只填日期。模板取本机时间，网站按上海时间解析无时区的时间。未来文章在发布时间前不会进入网站或 RSS。本地开发服务会到点更新，线上静态站需在到点后重新构建部署。想加入首页精选时可加 `featured: true`，无 AI 创作标记用 `aiFree: true`，更新日期用 `updated`。文章预览和 RSS 摘要统一取正文前 80 个字符，超出时加省略号。附件默认保存在 [attachments](vault/attachments/)。
 4. 检查本地预览，把文章和图片一起提交。**公开仓库里已提交的草稿、归档和原图仍可被访问**。私人材料请留在仓库外。图片生成的网页版本会去掉 EXIF，音频按原文件发布。
 
 固定页面放在 [pages](vault/pages/)，`now.md` 对应 `/now/`，统一维护近况、自我介绍和联系方式。原 Projects 内容备份在 [归档](vault/_archive/projects/)，不生成页面。

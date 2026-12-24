@@ -16,6 +16,16 @@ function render(markdown, site) {
     return marked.parse(markdown.trim(), { async: false, renderer }).replace(/(src|href)="\/(?!\/)/g, '$1="' + site);
 }
 
+function renderBacklinks(links, site) {
+    if (!links.length) return '';
+    const items = links.map(({ url, title }) => {
+        const text = title.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+        const href = new URL(url, site).href.replaceAll('&', '&amp;');
+        return `<li><a href="${href}">${text}</a></li>`;
+    });
+    return `<h3>Mentioned In</h3><ul>${items.join('')}</ul>`;
+}
+
 export async function GET({ site }) {
     const posts = await getCollection('blog');
     const footer = '<aside>' + render(footerMarkdown, site) + '</aside>';
@@ -24,8 +34,8 @@ export async function GET({ site }) {
         `<strong>🌱 ${freeRangeWriting.title}</strong><br>${freeRangeWriting.description}。</p>`;
     const items = posts.map(({ id, body, data }) => ({
         title: data.title,
-        description: data.excerpt?.trim() || getPostPreview(body),
-        content: render(body, site) + (data.aiFree ? freeRangeNotice : '') + footer,
+        description: getPostPreview(body),
+        content: render(body, site) + (data.aiFree ? freeRangeNotice : '') + renderBacklinks(data.backlinks, site) + footer,
         link: '/blog/' + id + '/',
         pubDate: data.published
     }));

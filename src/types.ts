@@ -16,12 +16,6 @@ export type Hero = {
     actions?: Link[];
 };
 
-export type Subscribe = {
-    enabled?: boolean;
-    href?: string;
-    buttonText?: string;
-};
-
 export type SiteConfig = {
     website: string;
     avatar?: ImageInput;
@@ -33,6 +27,5 @@ export type SiteConfig = {
     footerNavLinks?: Link[];
     socialLinks?: Link[];
     hero?: Hero;
-    subscribe?: Subscribe;
     postsPerPage?: number;
 };

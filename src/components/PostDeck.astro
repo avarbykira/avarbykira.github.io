@@ -9,7 +9,7 @@ const { posts, class: className } = Astro.props;
 const cards = posts.map(({ id, data, body }) => ({
     href: `/blog/${id}/`,
     title: data.title,
-    preview: getPostPreview(body) || data.excerpt || '',
+    preview: getPostPreview(body),
     date: formatDateForDisplay(data.published)
 }));
 const first = cards[0];
@@ -44,7 +44,7 @@ const first = cards[0];
             <h3 class="font-serif text-xl leading-tight font-medium sm:text-2xl">
                 <a href={first.href} draggable="false">{first.title}</a>
             </h3>
-            <p class="text-main/80 line-clamp-3 text-sm leading-relaxed sm:text-base">{first.preview}</p>
+            <p class="text-main/80 break-words text-sm leading-relaxed sm:text-base">{first.preview}</p>
         </article>
     </div>
 </post-deck>
@@ -173,9 +173,13 @@ const first = cards[0];
         text-wrap: balance;
     }
     article p {
-        height: 4.875em;
+        min-height: 4.875em;
+        overflow-wrap: anywhere;
     }
     @media (max-width: 639px) {
+        article p {
+            min-height: 6.5em;
+        }
         h3 {
             min-height: 2.5em;
             display: flex;
@@ -274,10 +278,9 @@ const first = cards[0];
                 draw.querySelector('span')!.textContent = reviewing ? 'Next' : 'Random';
             }
 
-            function turn(previous: boolean, sweepInterval = 0) {
+            function turn(previous: boolean, direction = previous ? 1 : -1, sweepInterval = 0) {
                 const sweeping = sweepInterval > 0;
                 if (cursor === total || (previous && (reviewing || cursor === 0))) return;
-                const direction = sweeping ? (cursor % 2 ? 1 : -1) : previous ? 1 : -1;
                 const fall = sweeping ? Math.random() * 65 - 30 : 30;
                 const focused = controls.contains(document.activeElement);
                 const old = card.cloneNode(true) as HTMLElement;
@@ -339,7 +342,7 @@ const first = cards[0];
                 swept = true;
                 draw.classList.add('sweeping');
                 card.setAttribute('aria-busy', 'true');
-                turn(false, interval);
+                turn(false, cursor % 2 ? 1 : -1, interval);
                 if (cursor === total) stopSweep();
                 else {
                     // 每张缩短 8% 的间隔，最快约每秒 18 张。新一次长按从初速开始。
@@ -397,8 +400,8 @@ const first = cards[0];
                 const dx = e.clientX - start;
                 start = null;
                 if (!dragged) return;
-                if (Math.abs(dx) < Math.min(60, card.offsetWidth * 0.13) || (dx > 0 && (reviewing || cursor === 0))) settle();
-                else turn(dx > 0);
+                if (Math.abs(dx) < Math.min(60, card.offsetWidth * 0.13)) settle();
+                else turn(false, Math.sign(dx));
             };
             card.onpointercancel = () => {
                 start = null;

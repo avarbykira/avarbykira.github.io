@@ -4,9 +4,9 @@ import ArrowRight from '../assets/icons/arrow-right.svg';
 import PostMetadata from './PostMetadata.astro';
 import { getPostPreview } from '../utils/post-preview';
 
-type Props = { post: CollectionEntry<'blog'>; class?: string; headingLevel?: 'h2' | 'h3' };
+type Props = { post: CollectionEntry<'blog'>; class?: string; compact?: boolean; headingLevel?: 'h2' | 'h3' };
 
-const { post, class: className, headingLevel = 'h2' } = Astro.props;
+const { post, class: className, compact = false, headingLevel = 'h2' } = Astro.props;
 const { title, published, updated, aiFree } = post.data;
 const preview = getPostPreview(post.body);
 const TitleTag = headingLevel;
@@ -14,7 +14,7 @@ const TitleTag = headingLevel;
 
 <div class:list={['group relative flex items-start justify-between gap-8', className]}>
     <div class="min-w-0 grow">
-        <TitleTag class="font-serif text-xl leading-tight font-medium sm:text-2xl">
+        <TitleTag class:list={['font-serif text-xl leading-tight font-medium', compact ? 'text-balance' : 'sm:text-2xl']}>
             <a
                 class="after:absolute after:inset-0 after:content-[''] hover:underline hover:decoration-dashed hover:decoration-1 hover:underline-offset-4"
                 href={`/blog/${post.id}/`}
@@ -23,7 +23,7 @@ const TitleTag = headingLevel;
             </a>
         </TitleTag>
         <PostMetadata class="mt-1" published={published} updated={updated} aiFree={aiFree} compact />
-        {preview && <p class="text-main/80 mt-2 line-clamp-3 text-sm leading-relaxed">{preview}</p>}
+        {preview && <p class:list={['text-main/80 text-sm leading-relaxed', compact ? 'mt-1' : 'mt-2']}>{preview}</p>}
     </div>
     <div
         aria-hidden="true"

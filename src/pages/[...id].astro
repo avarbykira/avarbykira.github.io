@@ -1,6 +1,6 @@
 ---
 import { type CollectionEntry, getCollection, render } from 'astro:content';
-import Backlinks from '../components/Backlinks.astro';
+import ArticleNavigation from '../components/ArticleNavigation.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
 export async function getStaticPaths() {
@@ -28,6 +28,6 @@ const { Content } = await render(page);
         <div class="prose sm:prose-lg max-w-none">
             <Content />
         </div>
-        <Backlinks links={page.data.backlinks} />
+        <ArticleNavigation links={page.data.backlinks} />
     </article>
 </BaseLayout>

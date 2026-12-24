@@ -1,0 +1,197 @@
+---
+import type { MarkdownHeading } from 'astro';
+
+type Props = { headings: MarkdownHeading[] } | { links: { url: string; title: string }[] };
+
+const props = Astro.props;
+const contents = 'headings' in props;
+const title = contents ? 'Contents' : 'Mentioned In';
+const minDepth = contents ? Math.min(...props.headings.map(({ depth }) => depth)) : 0;
+const items = contents
+    ? props.headings.map(({ slug, text, depth }) => ({ url: '#' + encodeURIComponent(slug), title: text, indent: depth - minDepth }))
+    : props.links.map((link) => ({ ...link, indent: 0 }));
+---
+
+{
+    items.length > 0 && (
+        <article-navigation data-long-image-exclude>
+            <details data-contents={contents || undefined} data-backlinks={!contents || undefined} open={!contents}>
+                <summary>{title}</summary>
+                <nav aria-label={title}>
+                    <ol>
+                        {items.map(({ url, title, indent }) => (
+                            <li style={`--indent: ${indent}`}>
+                                <a href={url}>{title}</a>
+                            </li>
+                        ))}
+                    </ol>
+                </nav>
+            </details>
+        </article-navigation>
+    )
+}
+
+<script>
+    import { applyStripeColor } from '../utils/stripe-color';
+
+    class ArticleNavigation extends HTMLElement {
+        private listeners?: AbortController;
+
+        connectedCallback() {
+            const panel = this.querySelector<HTMLDetailsElement>('[data-contents]');
+            if (!panel) return;
+
+            this.listeners = new AbortController();
+            const { signal } = this.listeners;
+            const wide = matchMedia('(min-width: 1280px)');
+            const links = [...this.querySelectorAll<HTMLAnchorElement>('[data-contents] a')];
+            const sections = links.flatMap((link) => {
+                const heading = document.getElementById(decodeURIComponent(link.hash.slice(1)));
+                return heading ? [{ heading, link }] : [];
+            });
+            let current: HTMLAnchorElement | undefined;
+
+            const update = () => {
+                const position = Math.min(120, window.innerHeight / 4);
+                const active = sections.findLast(({ heading }) => heading.getBoundingClientRect().top <= position)?.link;
+                if (current === active) return;
+                current?.removeAttribute('aria-current');
+                if (active) {
+                    applyStripeColor(active);
+                    active.setAttribute('aria-current', 'location');
+                }
+                current = active;
+            };
+
+            const setDefaultState = () => {
+                panel.open = wide.matches;
+                update();
+            };
+
+            wide.addEventListener('change', setDefaultState, { signal });
+            window.addEventListener('scroll', update, { passive: true, signal });
+            window.addEventListener('resize', update, { signal });
+            this.addEventListener(
+                'click',
+                (event) => {
+                    if (!wide.matches && event.target instanceof Element && event.target.closest('a')) {
+                        panel.open = false;
+                    }
+                },
+                { signal }
+            );
+            setDefaultState();
+        }
+
+        disconnectedCallback() {
+            this.listeners?.abort();
+        }
+    }
+
+    customElements.define('article-navigation', ArticleNavigation);
+</script>
+
+<style>
+    article-navigation {
+        display: block;
+        font-family: var(--font-serif);
+        font-size: 1rem;
+        line-height: 1.5;
+    }
+
+    [data-backlinks] {
+        color: color-mix(in srgb, var(--text-main) 70%, var(--bg-main));
+    }
+
+    summary {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        width: fit-content;
+        cursor: pointer;
+        list-style: none;
+        font-size: 1.25rem;
+        font-style: italic;
+    }
+
+    summary::-webkit-details-marker {
+        display: none;
+    }
+
+    summary::before {
+        content: '';
+        width: 0.42rem;
+        height: 0.42rem;
+        border-right: 1.5px solid;
+        border-bottom: 1.5px solid;
+        transform: translateY(-0.09rem) rotate(-45deg);
+    }
+
+    details[open] summary::before {
+        transform: translateY(-0.15rem) rotate(45deg);
+    }
+
+    nav {
+        margin-top: 0.5rem;
+    }
+
+    a {
+        display: block;
+        position: relative;
+        padding: 0.3rem 0 0.3rem calc(0.92rem + var(--indent) * 0.8rem);
+        overflow-wrap: anywhere;
+        text-wrap: pretty;
+    }
+
+    a:is(:hover, :focus-visible) {
+        color: var(--text-main);
+        text-decoration: underline;
+        text-underline-offset: 0.18em;
+    }
+
+    a[aria-current] {
+        font-weight: 650;
+    }
+
+    a[aria-current]::before {
+        position: absolute;
+        left: 0;
+        top: calc(0.3rem + 0.75em - 1px);
+        width: 0.6rem;
+        height: 2px;
+        background: var(--stripe);
+        content: '';
+    }
+
+    @media (width < 1280px) {
+        [data-contents] {
+            margin-bottom: 1.75rem;
+        }
+
+        [data-backlinks] {
+            margin-top: 2.5rem;
+        }
+    }
+
+    @media (width >= 1280px) {
+        details {
+            position: fixed;
+            top: 7.5rem;
+            width: 12.5rem;
+            --inset: max(1.5rem, calc(50% - 38.5rem));
+        }
+
+        [data-contents] {
+            left: var(--inset);
+        }
+
+        [data-backlinks] {
+            right: var(--inset);
+        }
+
+        nav {
+            max-height: max(5rem, calc(100dvh - 16rem));
+            overflow: auto;
+        }
+    }
+</style>

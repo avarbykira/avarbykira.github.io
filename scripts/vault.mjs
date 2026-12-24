@@ -6,6 +6,7 @@ import { slug } from 'github-slugger';
 import { marked } from 'marked';
 import sharp from 'sharp';
 import { attachmentKind, indexAttachments, mediaPlayer } from './attachments.mjs';
+import { parseContentDate } from '../src/utils/date-utils.ts';
 import { scanMusic } from './music.mjs';
 
 const out = '.jellypark';
@@ -43,6 +44,8 @@ function output() {
 }
 
 function readNotes() {
+    const now = Date.now();
+    let nextPublication = Infinity;
     const notes = [];
     for (const section of ['blog', 'pages']) {
         for (const file of files('vault/' + section).filter((f) => f.endsWith('.md'))) {
@@ -64,6 +67,11 @@ function readNotes() {
                     }
                 }
                 if (data.published == null || (typeof data.published === 'string' && !data.published.trim())) continue;
+                const published = parseContentDate(data.published).getTime();
+                if (published > now) {
+                    nextPublication = Math.min(nextPublication, published);
+                    continue;
+                }
                 data.updated ??= data.updatedDate;
                 data.featured ??= data.isFeatured;
                 data.aiFree ??= data.isAiFree;
@@ -88,7 +96,7 @@ function readNotes() {
             notes.push({ data, file, id, section, url, names, body: raw.slice(header[0].length), links: new Set(), photos: [] });
         }
     }
-    return notes;
+    return { notes, nextPublication };
 }
 
 const escape = (text) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
@@ -216,7 +224,7 @@ export async function prepare() {
     const { save, finish } = outputs;
     for (const dir of ['blog', 'pages']) mkdirSync(join(out, dir), { recursive: true });
     for (const file of files('public')) save(file, null, file);
-    const notes = readNotes();
+    const { notes, nextPublication } = readNotes();
     const attachments = indexAttachments(files('vault/attachments'), save);
     const tracks = await scanMusic(files('vault/music'), save);
     for (const note of notes) await convert(note, notes, outputs, attachments, tracks);
@@ -233,4 +241,5 @@ export async function prepare() {
         save(n.section + '/' + n.id + '.md', '---\n' + header.toString() + '---\n' + n.body);
     }
     finish();
+    return nextPublication;
 }

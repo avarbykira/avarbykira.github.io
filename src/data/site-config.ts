@@ -39,11 +39,6 @@ const siteConfig: SiteConfig = {
         text: '***欢迎到访水母公园！***🪼 \n\n在这里我会分享我最近的生活和感想、我参与制作的音乐、以及我拍的照片。\n\n我希望把这里打造成「**让人觉得舒适和有趣的空间**」，如果你好奇这里会如何演化，就请用 [RSS 订阅](/rss.xml)，或者收藏我的博客吧！',
         actions: []
     },
-    subscribe: {
-        enabled: true,
-        href: '/rss.xml',
-        buttonText: 'RSS 订阅'
-    },
     postsPerPage: 8
 };
 
